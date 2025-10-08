@@ -26,6 +26,8 @@ on:
         required: false
         default: true
         type: boolean
+  release:
+    types: [published, released]
   push:
     branches: 
       - main
@@ -300,15 +302,15 @@ jobs:
       matrix:
         image:
           - name: frontend
-            full_name: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}
+            full_name: ghcr.io/itlusions/docs-hub-frontend
           - name: api
-            full_name: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}
+            full_name: ghcr.io/itlusions/docs-hub-api
 
     steps:
     - name: Log in to Container Registry
       uses: docker/login-action@v3
       with:
-        registry: ${{ env.REGISTRY }}
+        registry: ghcr.io
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
 

@@ -1,0 +1,156 @@
+# Production environment values for ITL Documentation Hub
+environment: production
+
+# Global settings
+global:
+  domain: docs.itlusions.com
+
+# Frontend configuration  
+frontend:
+  enabled: true
+  replicaCount: 3
+  
+  image:
+    repository: ghcr.io/itlusions/docs-hub-frontend
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 150m
+      memory: 256Mi
+
+# API configuration
+api:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: ghcr.io/itlusions/docs-hub-api
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  
+  env:
+    NODE_ENV: production
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 512Mi
+
+# Security and secrets
+secrets:
+  api:
+    jwtSecret: ""  # Generate with: openssl rand -hex 32
+    adminPassword: ""  # Set your secure admin password
+    databaseUrl: ""  # PostgreSQL connection string if using external DB
+
+# Persistence for production
+persistence:
+  enabled: true
+  storageClass: "fast-ssd"
+  size: 10Gi
+
+# PostgreSQL database
+postgresql:
+  enabled: true
+  auth:
+    username: docs_hub
+    database: docs_hub
+    # Use existing secret with password
+    existingSecret: "docs-hub-postgresql-secret"
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+      storageClass: "fast-ssd"
+
+# Ingress with TLS
+ingressRoute:
+  enabled: true
+  entryPoints:
+    - websecure
+  tls:
+    secretName: docs-tls-cert
+
+# CORS for production
+middleware:
+  cors:
+    enabled: true
+    accessControlAllowOriginList:
+      - "https://docs.itlusions.com"
+
+# Autoscaling for production load
+autoscaling:
+  frontend:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  api:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 60
+    targetMemoryUtilizationPercentage: 70
+
+# Production monitoring
+monitoring:
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+  
+# Production deployment configuration
+deployment:
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - docs-hub
+        topologyKey: kubernetes.io/hostname
+
+  nodeSelector:
+    node-type: "production"
+
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 2000
+
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 1000
+    capabilities:
+      drop:
+      - ALL
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+affinity:
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+    - labelSelector:
+        matchExpressions:
+        - key: app.kubernetes.io/name
+          operator: In
+          values:
+          - identity-docs
+      topologyKey: kubernetes.io/hostname
+
+serviceMonitor:
+  enabled: true
+  labels:
+    prometheus: kube-prometheus

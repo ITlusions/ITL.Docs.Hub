@@ -1,0 +1,271 @@
+# Default values for docs-hub
+# This is a YAML-formatted file.
+
+# Global configuration
+global:
+  domain: docs.itlusions.com
+  storageClass: "default"
+
+# Frontend (MkDocs Documentation Hub)
+frontend:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: ghcr.io/itlusions/docs-hub-frontend
+    pullPolicy: IfNotPresent
+    tag: ""
+  
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+  
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# API Backend (Node.js Registration API)
+api:
+  enabled: true
+  replicaCount: 2
+  
+  image:
+    repository: ghcr.io/itlusions/docs-hub-api
+    pullPolicy: IfNotPresent
+    tag: ""
+  
+  service:
+    type: ClusterIP
+    port: 3000
+    targetPort: 3000
+  
+  env:
+    NODE_ENV: production
+    JWT_SECRET: ""  # Set via secret
+    ADMIN_PASSWORD: ""  # Set via secret
+    DATABASE_URL: ""  # Auto-generated if PostgreSQL enabled
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+
+# Shared configuration
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  name: ""
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 2000
+  runAsNonRoot: true
+  runAsUser: 1000
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1000
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: "traefik"
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: "docs-hub-auth@kubernetescrd"
+  hosts:
+    - host: docs.itlusions.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+        - path: /api
+          pathType: Prefix
+          service: api
+  tls:
+    - secretName: docs-tls-cert
+      hosts:
+        - docs.itlusions.com
+
+# Traefik IngressRoute (preferred over Ingress)
+ingressRoute:
+  enabled: true
+  entryPoints:
+    - websecure
+  routes:
+    # Frontend routes
+    - match: Host(`docs.itlusions.com`)
+      kind: Rule
+      services:
+        - name: "{{ include \"docs-hub.fullname\" . }}-frontend"
+          port: 80
+    # API routes  
+    - match: Host(`docs.itlusions.com`) && PathPrefix(`/api`)
+      kind: Rule
+      services:
+        - name: "{{ include \"docs-hub.fullname\" . }}-api"
+          port: 3000
+      middlewares:
+        - name: docs-hub-cors
+  tls:
+    secretName: docs-tls-cert
+
+# Middleware configuration
+middleware:
+  cors:
+    enabled: true
+    accessControlAllowOriginList:
+      - "https://docs.itlusions.com"
+    accessControlAllowMethods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - OPTIONS
+    accessControlAllowHeaders:
+      - "Content-Type"
+      - "Authorization"
+
+# Secrets configuration
+secrets:
+  api:
+    # JWT secret for API authentication
+    jwtSecret: ""  # Generate: openssl rand -hex 32
+    # Admin password for API access
+    adminPassword: ""  # Set your admin password
+    # Database connection (if using external DB)
+    databaseUrl: ""
+
+# Persistence for API data
+persistence:
+  enabled: true
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  size: 1Gi
+  mountPath: /app/data
+
+# PostgreSQL database (optional)
+postgresql:
+  enabled: false
+  auth:
+    username: docs_hub
+    database: docs_hub
+    existingSecret: ""
+  primary:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+# Autoscaling
+autoscaling:
+  frontend:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+  api:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+    - weight: 100
+      podAffinityTerm:
+        labelSelector:
+          matchExpressions:
+          - key: app.kubernetes.io/name
+            operator: In
+            values:
+            - docs-hub
+        topologyKey: kubernetes.io/hostname
+
+# Monitoring
+serviceMonitor:
+  enabled: true
+  namespace: ""
+  labels: {}
+  interval: 30s
+  endpoints:
+    - port: http
+      path: /
+      targetPort: 80
+    - port: api
+      path: /api/health
+      targetPort: 3000
+
+# Health checks
+healthCheck:
+  enabled: true
+  frontend:
+    path: /
+    initialDelaySeconds: 10
+    periodSeconds: 30
+  api:
+    path: /api/health
+    initialDelaySeconds: 15
+    periodSeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Namespace configuration
+namespace:
+  create: false
+  name: docs
+
+# Environment-specific overrides
+environment: production
+
+# Additional labels
+labels: {}
+
+# Additional annotations
+annotations: {}
+
+# Configuration files
+config:
+  # Enable configmap creation
+  enabled: false
+  # Custom configuration data
+  data: {}
+  # Example nginx configuration
+  # nginx: |
+  #   server {
+  #     listen 80;
+  #     server_name localhost;
+  #     root /usr/share/nginx/html;
+  #     index index.html;
+  #   }
+  # Example mkdocs configuration override
+  # mkdocs: |
+  #   site_name: Custom Site Name
+  #   theme:
+  #     name: material

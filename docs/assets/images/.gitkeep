@@ -1,0 +1,15 @@
+# Assets Directory
+
+Place logo and favicon files here:
+
+- `itl-logo.png` - ITL logo for the documentation hub
+- `favicon.ico` - Favicon for the site
+
+## Recommended Sizes
+
+- Logo: 200x60px (PNG with transparent background)
+- Favicon: 32x32px (ICO format)
+
+## Placeholder Files
+
+Until real assets are provided, the site will work without these files.

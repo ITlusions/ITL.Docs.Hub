@@ -1,0 +1,118 @@
+# Development environment values for ITL Documentation Hub
+environment: development
+
+# Global settings
+global:
+  domain: docs-dev.itlusions.local
+
+# Frontend configuration
+frontend:
+  enabled: true
+  replicaCount: 1
+  
+  image:
+    repository: ghcr.io/itlusions/docs-hub-frontend
+    tag: "dev"
+    pullPolicy: Always
+  
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# API configuration
+api:
+  enabled: true
+  replicaCount: 1
+  
+  image:
+    repository: ghcr.io/itlusions/docs-hub-api
+    tag: "dev"
+    pullPolicy: Always
+  
+  env:
+    NODE_ENV: development
+    DEBUG: "true"
+  
+  resources:
+    limits:
+      cpu: 300m
+      memory: 512Mi
+    requests:
+      cpu: 150m
+      memory: 256Mi
+
+# Development secrets (use defaults for local testing)
+secrets:
+  api:
+    jwtSecret: "dev-jwt-secret-for-testing-only"
+    adminPassword: "admin123"
+    databaseUrl: ""  # Uses internal PostgreSQL
+
+# Persistence for development
+persistence:
+  enabled: true
+  storageClass: "standard"
+  size: 5Gi
+
+# PostgreSQL database for development
+postgresql:
+  enabled: true
+  auth:
+    username: docs_hub_dev
+    password: "devpassword123"
+    database: docs_hub_dev
+  primary:
+    persistence:
+      enabled: true
+      size: 5Gi
+      storageClass: "standard"
+
+# Ingress without TLS for development
+ingressRoute:
+  enabled: true
+  entryPoints:
+    - web
+  tls:
+    enabled: false
+
+# CORS for development (allow all origins)
+middleware:
+  cors:
+    enabled: true
+    accessControlAllowOriginList:
+      - "*"
+
+# No autoscaling in development
+autoscaling:
+  frontend:
+    enabled: false
+  api:
+    enabled: false
+
+# Development monitoring (optional)
+monitoring:
+  serviceMonitor:
+    enabled: false
+
+# Development deployment configuration
+deployment:
+  nodeSelector: {}
+  
+  podSecurityContext:
+    runAsNonRoot: false
+    runAsUser: 0
+
+  securityContext:
+    allowPrivilegeEscalation: true
+    readOnlyRootFilesystem: false
+
+# Tolerations for development nodes
+tolerations:
+  - key: "development"
+    operator: "Equal"
+    value: "true"
+    effect: "NoSchedule"

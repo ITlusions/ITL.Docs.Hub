@@ -1,0 +1,42 @@
+{{- if .Values.frontend.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "docs-hub.fullname" . }}-frontend
+  namespace: {{ include "docs-hub.namespace" . }}
+  labels:
+    {{- include "docs-hub.labels" . | nindent 4 }}
+    app.kubernetes.io/component: frontend
+spec:
+  type: {{ .Values.frontend.service.type }}
+  ports:
+    - port: {{ .Values.frontend.service.port }}
+      targetPort: {{ .Values.frontend.service.targetPort }}
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "docs-hub.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: frontend
+{{- end }}
+
+{{- if .Values.api.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "docs-hub.fullname" . }}-api
+  namespace: {{ include "docs-hub.namespace" . }}
+  labels:
+    {{- include "docs-hub.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+spec:
+  type: {{ .Values.api.service.type }}
+  ports:
+    - port: {{ .Values.api.service.port }}
+      targetPort: {{ .Values.api.service.targetPort }}
+      protocol: TCP
+      name: api
+  selector:
+    {{- include "docs-hub.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: api
+{{- end }}

@@ -1,0 +1,9 @@
+{
+  "versions": [
+    {
+      "version": "latest",
+      "title": "Latest",
+      "aliases": ["main"]
+    }
+  ]
+}

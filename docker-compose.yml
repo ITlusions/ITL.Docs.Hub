@@ -1,0 +1,58 @@
+services:
+  docs-hub-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./docs:/app/docs:ro
+      - ./mkdocs.yml:/app/mkdocs.yml:ro
+    environment:
+      - DOCS_HUB_API_URL=http://docs-api:3000/api
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # API Backend
+  docs-api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./api/data:/app/data
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - JWT_SECRET=itl-docs-hub-super-secret-key-change-in-production
+      - ADMIN_PASSWORD=admin123
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Development server with live reload
+  mkdocs-dev:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    command: >
+      bash -c "
+        pip install -r requirements.txt &&
+        mkdocs serve --dev-addr=0.0.0.0:8000
+      "
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DOCS_HUB_API_URL=http://docs-api:3000/api
+    restart: unless-stopped

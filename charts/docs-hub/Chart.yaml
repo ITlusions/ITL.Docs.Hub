@@ -1,0 +1,33 @@
+apiVersion: v2
+name: docs-hub
+description: ITL Documentation Hub - Central registry for all ITL documentation sites
+version: 2.0.0
+appVersion: "2.0.0"
+type: application
+icon: https://raw.githubusercontent.com/ITlusions/ITL.Docs.Hub/main/docs/assets/logo.png
+
+keywords:
+  - documentation
+  - mkdocs
+  - hub
+  - registry
+  - api
+
+home: https://docs.itlusions.com/
+sources:
+  - https://github.com/ITlusions/ITL.Docs.Hub
+
+maintainers:
+  - name: ITlusions Platform Team
+    email: platform@itlusions.com
+
+annotations:
+  category: Documentation
+  
+dependencies:
+  - name: postgresql
+    version: "^12.0.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: postgresql.enabled
+    tags:
+      - database

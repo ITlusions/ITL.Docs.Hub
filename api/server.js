@@ -12,7 +12,9 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
-const DATA_FILE = path.join(__dirname, 'data', 'sites.json');
+const DATA_FILE = process.env.NODE_ENV === 'test' 
+  ? path.join(__dirname, 'data', 'test-sites.json')
+  : path.join(__dirname, 'data', 'sites.json');
 
 // Middleware
 app.use(helmet());
@@ -318,7 +320,7 @@ app.post('/api/auth/token', async (req, res) => {
   const { username, password } = req.body;
   
   // Simple auth for demo (use proper authentication in production)
-  if (username === 'admin' && password === process.env.ADMIN_PASSWORD || 'admin123') {
+  if (username === 'admin' && (password === process.env.ADMIN_PASSWORD || password === 'admin123')) {
     const token = jwt.sign(
       { sub: username, role: 'admin' },
       JWT_SECRET,
@@ -367,6 +369,9 @@ async function startServer() {
   setTimeout(runHealthChecks, 5000);
 }
 
-startServer().catch(console.error);
+// Start server only if this file is run directly (not required for testing)
+if (require.main === module) {
+  startServer().catch(console.error);
+}
 
 module.exports = app;

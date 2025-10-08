@@ -1,17 +1,20 @@
 # ITL Documentation Hub
 
-A central landing page for all ITlusions documentation sites. This hub automatically discovers and aggregates documentation from distributed MkDocs sites via a simple REST API.
+A modern, dual-service documentation platform that provides a central landing page for all ITlusions documentation sites. The hub consists of a MkDocs Material frontend and a Node.js REST API backend, enabling automatic discovery and aggregation of distributed documentation sites.
 
 ## 🎯 Purpose
 
 The ITL Documentation Hub serves as:
 
-- **Central Landing Page** - Single entry point for all ITL documentation
-- **Service Discovery** - Automatic registration and discovery of documentation sites
-- **Health Monitoring** - Continuous monitoring of registered documentation sites
-- **Unified Search** - Cross-documentation search and navigation
+- **Central Landing Page** - Single entry point for all ITL documentation with live statistics
+- **Service Registry** - REST API for automatic registration and discovery of documentation sites  
+- **Health Monitoring** - Real-time monitoring of registered documentation sites with uptime tracking
+- **Statistics Dashboard** - Visual insights into documentation usage and site availability
+- **Unified Search** - Cross-documentation search and navigation (planned)
 
 ## 🏗️ Architecture
+
+The hub consists of two main services working together:
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
@@ -24,70 +27,149 @@ The ITL Documentation Hub serves as:
           └──────────────────────┼──────────────────────┘
                                  │
                     ┌─────────────▼───────────┐
-                    │  Documentation Hub      │
-                    │  - Landing Page        │
-                    │  - Registry API        │
-                    │  - Health Monitoring   │
+                    │    Documentation Hub    │
+                    │                         │
+                    │  ┌─────────────────┐   │
+                    │  │   Frontend      │   │  Port 8080
+                    │  │  MkDocs+nginx   │   │  ├─ Landing page
+                    │  │  Material Theme │   │  ├─ Site registry
+                    │  └─────────────────┘   │  └─ Statistics
+                    │           │             │
+                    │  ┌─────────▼───────┐   │
+                    │  │   API Backend   │   │  Port 3000
+                    │  │   Node.js/      │   │  ├─ Site registration
+                    │  │   Express       │   │  ├─ Health checks
+                    │  └─────────────────┘   │  └─ Statistics API
                     └─────────────────────────┘
 ```
+
+### Service Components
+
+1. **Frontend Service** (`docs-hub-frontend`)
+   - **Technology**: MkDocs Material + nginx
+   - **Port**: 8080 
+   - **Purpose**: Serves the documentation landing page with dynamic site registry
+   - **Features**: Statistics dashboard, responsive design, real-time updates
+
+2. **API Backend** (`docs-api`) 
+   - **Technology**: Node.js + Express
+   - **Port**: 3000
+   - **Purpose**: REST API for site registration and health monitoring
+   - **Features**: JWT authentication, rate limiting, comprehensive testing
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Python 3.11 or higher
-- Docker (optional)
-- Git
+- **Node.js** 18+ and npm (for API backend)
+- **Python** 3.11+ and pip (for frontend)
+- **Docker** and Docker Compose (recommended)
+- **Git**
 
-### Local Development
+### Local Development with Docker Compose (Recommended)
 
 1. **Clone and setup**:
    ```bash
    git clone https://github.com/ITlusions/ITL.Docs.Hub.git
    cd ITL.Docs.Hub
-   python -m pip install -r requirements.txt
    ```
 
-2. **Start development server**:
+2. **Start both services**:
    ```bash
-   mkdocs serve
+   # Start both frontend and API
+   docker-compose up -d
+   
+   # View logs
+   docker-compose logs -f
    ```
 
-3. **Open browser** to http://127.0.0.1:8000
+3. **Access the services**:
+   - **Frontend**: http://localhost:8080 (Documentation hub)
+   - **API**: http://localhost:3000/api (REST endpoints)
+   - **Health checks**: 
+     - Frontend: http://localhost:8080/health
+     - API: http://localhost:3000/api/health
 
-### Docker Deployment
+### Manual Development Setup
 
+#### Frontend Service
 ```bash
-# Build and run with Docker Compose
-docker-compose up -d
+# Install Python dependencies
+pip install -r requirements.txt
 
-# Or build manually
-docker build -t itl-docs-hub .
-docker run -p 80:80 itl-docs-hub
+# Start MkDocs development server  
+mkdocs serve --dev-addr=0.0.0.0:8080
+```
+
+#### API Service
+```bash
+# Navigate to API directory
+cd api
+
+# Install Node.js dependencies
+npm install
+
+# Copy environment configuration
+cp .env.example .env
+
+# Start API server
+npm start
+# or for development with auto-reload
+npm run dev
 ```
 
 ## 📋 Features
 
-### For Documentation Authors
-- **Simple Registration** - One API call to register your documentation
-- **Automatic Discovery** - Sites appear automatically in the hub
-- **Health Monitoring** - Continuous monitoring of site availability
-- **Version Tracking** - Track documentation versions and deployments
+### ✅ Implemented Features
 
-### For Documentation Readers
-- **Unified Discovery** - Find all ITL documentation in one place
-- **Live Status** - Real-time health status of all documentation sites
-- **Smart Filtering** - Filter by category, tags, or search terms
-- **Direct Access** - Quick links to full documentation sites
+#### For Documentation Authors
+- **✅ REST API Registration** - Simple API endpoint to register documentation sites
+- **✅ JWT Authentication** - Secure API access with token-based authentication  
+- **✅ Health Monitoring** - API endpoints for site health checking
+- **✅ Version Tracking** - Track documentation versions and deployments
+- **✅ Comprehensive Testing** - Full Jest test suite with 17+ test cases
+
+#### For Documentation Readers  
+- **✅ Modern Landing Page** - Material Design documentation hub
+- **✅ Live Statistics** - Real-time statistics dashboard showing registered sites
+- **✅ Site Registry** - Dynamic listing of all registered documentation sites
+- **✅ Responsive Design** - Mobile-friendly interface with dark/light mode
+- **✅ Health Status** - Visual indicators for site availability
+
+#### Technical Features
+- **✅ Dual-Service Architecture** - Separate frontend and API services
+- **✅ Docker Containerization** - Full Docker Compose setup
+- **✅ Kubernetes Deployment** - Production-ready Helm charts  
+- **✅ CI/CD Pipeline** - GitHub Actions with security scanning
+- **✅ Rate Limiting** - API protection against abuse
+- **✅ Comprehensive Logging** - Structured logging for debugging
+
+### 🚧 Planned Features
+- **Unified Search** - Cross-documentation search functionality
+- **Analytics Dashboard** - Usage and performance metrics
+- **Notification System** - Health alerts and status updates  
+- **Content Aggregation** - Cross-site content indexing
 
 ## 🔗 API Integration
 
-Register your MkDocs site with the hub:
+The REST API provides endpoints for managing documentation sites. All endpoints require JWT authentication.
+
+### Authentication
+
+First, obtain an authentication token:
 
 ```bash
-curl -X POST https://docs.itlusions.com/api/register \
+curl -X POST http://localhost:3000/api/auth \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"password": "admin123"}'
+```
+
+### Register Documentation Site
+
+```bash
+curl -X POST http://localhost:3000/api/sites \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
   -d '{
     "name": "My Documentation",
     "description": "Description of my documentation",
@@ -99,6 +181,18 @@ curl -X POST https://docs.itlusions.com/api/register \
   }'
 ```
 
+### Available API Endpoints
+
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| `GET` | `/api/health` | API health check | ❌ |
+| `GET` | `/api/sites` | List all registered sites | ❌ |
+| `GET` | `/api/stats` | Get statistics dashboard data | ❌ |
+| `POST` | `/api/auth` | Authenticate and get JWT token | ❌ |
+| `POST` | `/api/sites` | Register new documentation site | ✅ |
+| `PUT` | `/api/sites/:id` | Update existing site | ✅ |
+| `DELETE` | `/api/sites/:id` | Remove site from registry | ✅ |
+
 ### GitHub Actions Integration
 
 Add to your deployment workflow:
@@ -106,9 +200,16 @@ Add to your deployment workflow:
 ```yaml
 - name: Register with Documentation Hub
   run: |
-    curl -X POST https://docs.itlusions.com/api/register \
+    # Get authentication token
+    TOKEN=$(curl -s -X POST http://docs-hub.internal/api/auth \
       -H "Content-Type: application/json" \
-      -H "Authorization: Bearer ${{ secrets.DOCS_HUB_TOKEN }}" \
+      -d '{"password": "${{ secrets.DOCS_HUB_PASSWORD }}"}' | \
+      jq -r '.token')
+    
+    # Register the site
+    curl -X POST http://docs-hub.internal/api/sites \
+      -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $TOKEN" \
       -d '{
         "name": "${{ env.SITE_NAME }}",
         "description": "${{ env.SITE_DESCRIPTION }}",
@@ -119,35 +220,98 @@ Add to your deployment workflow:
       }'
 ```
 
-## 📚 Documentation Structure
+### Testing the API
+
+Use the provided testing scripts:
+
+```bash
+# PowerShell (Windows)
+.\test-api.ps1
+
+# Bash (Linux/macOS)  
+./test-api.sh
+```
+
+Or run the automated test suite:
+
+```bash
+cd api
+npm test
+```
+
+## 📚 Project Structure
 
 ```
-docs/
-├── index.md              # Main landing page with dynamic site registry
-├── registry.md           # Interactive documentation registry
-├── getting-started.md    # Setup and integration guide
-└── api.md               # Complete API documentation
+ITL.Docs.Hub/
+├── docs/                          # MkDocs frontend content
+│   ├── index.md                   # Landing page with dynamic registry
+│   ├── registry.md                # Site registry page  
+│   ├── statistics.md              # Statistics dashboard
+│   └── getting-started.md         # Integration guide
+├── api/                           # Node.js API backend
+│   ├── server.js                  # Express server
+│   ├── package.json               # Node.js dependencies
+│   ├── data/                      # JSON data storage
+│   │   └── sites.json             # Registered sites database
+│   ├── __tests__/                 # Jest test suite
+│   │   └── api.test.js            # Comprehensive API tests
+│   └── Dockerfile                 # API container image
+├── charts/                        # Helm chart for Kubernetes
+│   └── docs-hub/                  # Production deployment
+├── .github/workflows/             # CI/CD pipeline
+│   └── ci.yml                     # GitHub Actions workflow
+├── docker-compose.yml             # Local development setup
+├── Dockerfile.frontend            # Frontend container image
+├── mkdocs.yml                     # MkDocs configuration
+└── test-api.ps1 / test-api.sh     # API testing scripts
 ```
 
 ## 🔧 Configuration
 
 ### Environment Variables
 
-- `DOCS_HUB_API_URL` - Base URL for the registry API (default: `/api`)
-- `DOCS_HUB_TOKEN` - API token for registration operations
-- `HEALTH_CHECK_INTERVAL` - Health check interval in minutes (default: 5)
+#### Frontend Service
+- `DOCS_HUB_API_URL` - API backend URL (default: `http://docs-api:3000/api`)
 
-### MkDocs Configuration
+#### API Service  
+- `NODE_ENV` - Environment mode (`development`, `production`, `test`)
+- `PORT` - API server port (default: `3000`)
+- `JWT_SECRET` - Secret key for JWT token signing (⚠️ Change in production!)
+- `ADMIN_PASSWORD` - Admin password for authentication (⚠️ Change in production!)
 
-Key settings in `mkdocs.yml`:
+### Docker Compose Configuration
+
+The `docker-compose.yml` file includes:
 
 ```yaml
-site_name: ITL Documentation Hub
-site_url: https://docs.itlusions.com/
+# Frontend on port 8080
+docs-hub-frontend:
+  build: 
+    dockerfile: Dockerfile.frontend
+  ports: ["8080:8080"]
 
-theme:
-  name: material
-  features:
+# API on port 3000  
+docs-api:
+  build: 
+    context: ./api
+  ports: ["3000:3000"]
+  environment:
+    - JWT_SECRET=your-secret-key
+    - ADMIN_PASSWORD=your-admin-password
+```
+
+### Security Configuration
+
+🔒 **Important**: Change default credentials before deployment:
+
+1. **Generate secure JWT secret**:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+   ```
+
+2. **Set strong admin password** in environment variables
+
+3. **Use HTTPS** in production with proper TLS certificates
     - navigation.instant
     - navigation.tabs
     - search.highlight
@@ -164,419 +328,349 @@ extra:
 
 ## 🚢 Deployment
 
-### Kubernetes Deployment
+### Production Deployment with Docker Compose
 
-Use the included Helm chart:
+For production deployment, create a production docker-compose file:
 
 ```bash
+# Create production compose file
+cp docker-compose.yml docker-compose.prod.yml
+
+# Update environment variables for production
+# Edit docker-compose.prod.yml:
+# - Change JWT_SECRET and ADMIN_PASSWORD
+# - Set NODE_ENV=production  
+# - Configure proper volumes for data persistence
+
+# Deploy to production
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+### Kubernetes Deployment with Helm
+
+Use the included Helm chart for production Kubernetes deployment:
+
+```bash
+# Add custom values
 helm install docs-hub ./charts/docs-hub \
-  --set image.repository=ghcr.io/itlusions/docs-hub \
-  --set image.tag=latest \
+  --set frontend.image.repository=ghcr.io/itlusions/docs-hub-frontend \
+  --set frontend.image.tag=latest \
+  --set api.image.repository=ghcr.io/itlusions/docs-hub-api \
+  --set api.image.tag=latest \
   --set ingress.enabled=true \
-  --set ingress.hosts[0].host=docs.itlusions.com
+  --set ingress.hosts[0].host=docs.itlusions.com \
+  --set api.auth.jwtSecret="your-secure-jwt-secret" \
+  --set api.auth.adminPassword="your-secure-admin-password"
 ```
 
-### Docker Deployment
+### Single Container Deployment (Not Recommended)
+
+For simple single-service deployment:
 
 ```bash
-# Production deployment
+# Frontend only (without API)
 docker run -d \
-  --name docs-hub \
-  -p 80:80 \
-  -e DOCS_HUB_API_URL=/api \
-  ghcr.io/itlusions/docs-hub:latest
+  --name docs-hub-frontend \
+  -p 8080:8080 \
+  ghcr.io/itlusions/docs-hub-frontend:latest
+
+# API only (without frontend)  
+docker run -d \
+  --name docs-hub-api \
+  -p 3000:3000 \
+  -e JWT_SECRET=your-secret \
+  -e ADMIN_PASSWORD=your-password \
+  ghcr.io/itlusions/docs-hub-api:latest
 ```
 
-## 🔍 API Endpoints
+## 🧪 Testing
 
-- `GET /api/sites` - List all registered documentation sites
-- `POST /api/register` - Register a new documentation site
-- `PUT /api/sites/{id}` - Update an existing site
-- `DELETE /api/sites/{id}` - Remove a site from registry
-- `GET /api/sites/{id}/health` - Check site health status
+### Automated Testing
 
-See [API Documentation](docs/api.md) for complete details.
+The project includes comprehensive Jest tests covering all API functionality:
 
-## 📊 Monitoring
+```bash
+# Run all tests
+cd api && npm test
 
-The hub includes built-in monitoring:
+# Run tests with coverage
+cd api && npm test -- --coverage
 
-- **Site Health Checks** - Every 5 minutes
-- **Response Time Tracking** - Performance monitoring
-- **Availability Statistics** - Uptime tracking
-- **Registry Health** - Hub service monitoring
+# Run tests in watch mode (for development)
+cd api && npm test -- --watch
+```
 
-Access monitoring at: `https://docs.itlusions.com/health`
+### Manual API Testing
+
+Use the provided testing scripts to verify API functionality:
+
+```bash
+# PowerShell script (Windows)
+.\test-api.ps1
+
+# Bash script (Linux/macOS)
+./test-api.sh
+```
+
+Both scripts test:
+- API health checks
+- Authentication
+- Site registration and management
+- Statistics endpoint
+- Error handling
+
+### Integration Testing
+
+Test the full application stack:
+
+```bash
+# Start services
+docker-compose up -d
+
+# Wait for services to be ready
+sleep 10
+
+# Test frontend
+curl -f http://localhost:8080/health
+
+# Test API  
+curl -f http://localhost:3000/api/health
+
+# Run API integration tests
+.\test-api.ps1
+
+# Cleanup
+docker-compose down
+```
+
+## 📊 Monitoring and Health Checks
+
+### Built-in Health Monitoring
+
+Both services include comprehensive health checks:
+
+#### Frontend Health Check
+```bash
+# Check frontend status
+curl http://localhost:8080/health
+
+# Response: "OK" (nginx health check)
+```
+
+#### API Health Check  
+```bash
+# Check API status
+curl http://localhost:3000/api/health
+
+# Response:
+{
+  "status": "healthy",
+  "timestamp": "2024-01-01T12:00:00.000Z",
+  "version": "1.0.0",
+  "uptime": "00:05:30",
+  "environment": "development"
+}
+```
+
+### Statistics Dashboard
+
+Access real-time statistics:
+
+```bash
+# Get hub statistics
+curl http://localhost:3000/api/stats
+
+# Response:
+{
+  "totalSites": 3,
+  "activeSites": 2, 
+  "categories": ["Platform", "Infrastructure", "Monitoring"],
+  "recentActivity": [...],
+  "systemInfo": {
+    "uptime": "2 days",
+    "version": "1.0.0"
+  }
+}
+```
+
+### Docker Health Checks
+
+Docker Compose includes automated health monitoring:
+
+- **Frontend**: HTTP check on port 8080/health every 30s
+- **API**: HTTP check on port 3000/api/health every 30s
+- **Restart Policy**: Automatic restart on failure
+
+### Production Monitoring
+
+For production deployments, consider integrating with:
+
+- **Prometheus + Grafana** for metrics collection
+- **ELK Stack** for log aggregation  
+- **Uptime monitoring** services (UptimeRobot, Pingdom)
+- **Alert manager** for incident notifications
 
 ## 🤝 Contributing
 
-1. **Fork** the repository
-2. **Create** a feature branch
-3. **Make** your changes
-4. **Test** locally with `mkdocs serve`
-5. **Submit** a pull request
+We welcome contributions! Here's how to get started:
 
 ### Development Setup
 
-```bash
-# Clone and setup
-git clone https://github.com/ITlusions/ITL.Docs.Hub.git
-cd ITL.Docs.Hub
+1. **Fork and clone** the repository:
+   ```bash
+   git clone https://github.com/YOUR_USERNAME/ITL.Docs.Hub.git
+   cd ITL.Docs.Hub
+   ```
 
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+2. **Setup development environment**:
+   ```bash
+   # Backend setup
+   cd api
+   npm install
+   cp .env.example .env
+   
+   # Frontend setup  
+   cd ..
+   python -m venv venv
+   source venv/bin/activate  # Windows: venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-# Install dependencies
-pip install -r requirements.txt
+3. **Start development services**:
+   ```bash
+   # Option 1: Use Docker Compose (recommended)
+   docker-compose up -d
+   
+   # Option 2: Manual startup
+   # Terminal 1: Start API
+   cd api && npm run dev
+   
+   # Terminal 2: Start frontend
+   mkdocs serve --dev-addr=0.0.0.0:8080
+   ```
 
-# Start development server
-mkdocs serve --dev-addr=0.0.0.0:8000
-```
+### Development Workflow
+
+1. **Create feature branch**: `git checkout -b feature/your-feature-name`
+2. **Make your changes** to frontend (`docs/`, `mkdocs.yml`) or backend (`api/`)
+3. **Test your changes**:
+   ```bash
+   # Test API changes
+   cd api && npm test
+   
+   # Test frontend changes
+   mkdocs serve
+   
+   # Test integration
+   .\test-api.ps1
+   ```
+4. **Commit and push**: Follow conventional commit messages
+5. **Submit pull request** with clear description
+
+### Code Standards
+
+- **Backend**: Follow Node.js best practices, add tests for new endpoints
+- **Frontend**: Use Material for MkDocs conventions, ensure responsive design
+- **Documentation**: Update README.md and API docs for any changes
+- **Testing**: Maintain test coverage above 80%
+
+### Reporting Issues
+
+Please use GitHub Issues with:
+- Clear description of the problem
+- Steps to reproduce  
+- Expected vs actual behavior
+- Environment details (OS, Docker version, etc.)
+
+### Security
+
+Report security vulnerabilities privately to [security@itlusions.com](mailto:security@itlusions.com)
 
 ## 📝 Integration Examples
 
-### For Existing Documentation Sites
+### Quick Start for Documentation Sites
 
-1. **Add health check endpoint** to your MkDocs site
-2. **Include registration** in your CI/CD pipeline  
-3. **Deploy your site** as usual
-4. **Verify registration** in the hub registry
+1. **Add to your CI/CD pipeline**:
+   ```yaml
+   # .github/workflows/deploy.yml
+   - name: Register with Docs Hub
+     run: |
+       TOKEN=$(curl -s -X POST $DOCS_HUB_URL/api/auth \
+         -H "Content-Type: application/json" \
+         -d '{"password": "${{ secrets.DOCS_HUB_PASSWORD }}"}' | \
+         jq -r '.token')
+       
+       curl -X POST $DOCS_HUB_URL/api/sites \
+         -H "Content-Type: application/json" \
+         -H "Authorization: Bearer $TOKEN" \
+         -d '{
+           "name": "My Docs",
+           "description": "My documentation site",
+           "url": "${{ env.DEPLOYMENT_URL }}",
+           "category": "Platform",
+           "version": "${{ github.ref_name }}"
+         }'
+   ```
 
-### Sample Health Check
+2. **Add health check** to your MkDocs site:
+   ```markdown
+   <!-- docs/health.md -->
+   # Health Check
+   
+   ✅ **Status**: Online  
+   📄 **Version**: v1.0.0  
+   🕒 **Last Updated**: 2024-01-01
+   ```
 
-```markdown
-<!-- docs/health.md -->
-# Health Check
-
-✅ **Status**: Online  
-📄 **Pages**: {{ total_pages }}  
-🔢 **Version**: {{ site_version }}  
-🕒 **Last Updated**: {{ build_date }}
-```
+3. **Configure MkDocs** for integration:
+   ```yaml
+   # mkdocs.yml
+   nav:
+     - Home: index.md
+     - Health: health.md
+   
+   extra:
+     docs_hub:
+       enabled: true
+       url: https://docs.itlusions.com
+   ```
 
 ## 🎯 Roadmap
 
-- [ ] **API Backend Implementation** - REST API for site registration
-- [ ] **Search Integration** - Cross-site search functionality
-- [ ] **Analytics Dashboard** - Usage and performance metrics
-- [ ] **Notification System** - Health alerts and status updates
-- [ ] **Theme Customization** - Organization-specific branding
-- [ ] **Content Aggregation** - Cross-site content indexing
+### ✅ Completed (v1.0)
+- ✅ **Dual-Service Architecture** - Frontend + API backend  
+- ✅ **Site Registration API** - Full CRUD operations
+- ✅ **Statistics Dashboard** - Real-time metrics
+- ✅ **Authentication System** - JWT-based security
+- ✅ **Docker Deployment** - Production-ready containers
+- ✅ **Comprehensive Testing** - 17+ automated test cases
+- ✅ **Health Monitoring** - Service health checks
+
+### 🚧 In Progress (v1.1)
+- 🚧 **Search Integration** - Cross-site search functionality  
+- 🚧 **Enhanced Statistics** - Advanced metrics and analytics
+- 🚧 **API Documentation** - Interactive API docs with Swagger
+
+### 📋 Planned (v1.2+)
+- ⏳ **Notification System** - Health alerts and status updates
+- ⏳ **Theme Customization** - Organization-specific branding  
+- ⏳ **Content Aggregation** - Cross-site content indexing
+- ⏳ **Advanced Analytics** - Usage patterns and insights
+- ⏳ **Multi-tenant Support** - Organization-based access control
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 📞 Support
+
+- 📧 **Email**: [support@itlusions.com](mailto:support@itlusions.com)
+- 🐛 **Issues**: [GitHub Issues](https://github.com/ITlusions/ITL.Docs.Hub/issues)
+- 📖 **Documentation**: [docs.itlusions.com](https://docs.itlusions.com)
+- 💬 **Discussions**: [GitHub Discussions](https://github.com/ITlusions/ITL.Docs.Hub/discussions)
 
 ---
 
-For more information, see:
-- [Getting Started Guide](docs/getting-started.md)
-- [API Documentation](docs/api.md)
-- [Live Documentation Hub](https://docs.itlusions.com)
+**Made with ❤️ by the ITlusions Team**
 
-**Made with ❤️ by ITlusions**
-docs/
-├── index.md                    # Homepage
-├── managed-identities-pim-architecture.md  # TOGAF Architecture
-├── architecture/
-│   └── overview.md            # Architecture overview
-├── implementation/
-│   ├── getting-started.md     # Implementation guide
-│   └── components.md          # Component details
-├── operations/
-│   ├── deployment.md          # Deployment guide
-│   └── monitoring.md          # Monitoring setup
-└── security/
-    ├── security-model.md      # Security architecture
-    └── compliance.md          # Compliance framework
-```
-
-## Building and Deployment
-
-### Local Development
-
-```bash
-# Start development server with live reload
-mkdocs serve
-
-# Build static site
-mkdocs build
-```
-
-### PowerShell Build Script (Windows)
-
-Use the provided PowerShell script for common tasks:
-
-```powershell
-# Show available commands
-.\build.ps1 help
-
-# Install dependencies
-.\build.ps1 install
-
-# Build and serve locally
-.\build.ps1 serve
-
-# Build documentation
-.\build.ps1 build
-
-# Test documentation
-.\build.ps1 test
-
-# Generate Kubernetes manifests (without validation)
-.\build.ps1 helm-template
-
-# Lint Helm chart
-.\build.ps1 helm-lint
-
-# Run all CI tests locally
-.\build.ps1 ci-test
-```
-
-### Makefile (Linux/macOS)
-
-```bash
-# Show available targets
-make help
-
-# Install dependencies
-make install
-
-# Build and test
-make all
-
-# Generate manifests without validation
-make helm-template
-
-# Validate Kubernetes manifests
-make helm-validate
-```
-
-### Production Build
-
-```bash
-# Build for production
-mkdocs build --clean
-
-# Deploy to GitHub Pages (if configured)
-mkdocs gh-deploy
-```
-
-### CI/CD Pipeline
-
-The GitHub Actions pipeline includes:
-
-- **Validation**: Documentation build, Helm chart linting with `--validate=false` for Traefik CRDs
-- **Security**: Docker image vulnerability scanning with Trivy (runs after successful image push)
-- **Deployment**: Automated deployment to staging/production environments
-- **Kubernetes**: Manifest generation with validation disabled for custom CRDs
-
-**Note**: Kubernetes manifest validation is disabled (`--validate=false`) to avoid false positives with Traefik IngressRoute and Middleware CRDs which don't have public schemas available.
-
-#### Security Scanning
-
-The pipeline includes Trivy vulnerability scanning that:
-- Only runs on successful image push (not on PRs)
-- Requires proper GitHub Container Registry authentication
-- Scans for CRITICAL and HIGH severity vulnerabilities only
-- Uploads results to GitHub Security tab
-
-## Troubleshooting
-
-### Common Issues
-
-#### "Unable to find specified image" Error
-If you see Trivy failing with "unable to find the specified image", this usually means:
-1. The image hasn't been pushed to the registry yet
-2. The security scan job ran before the build job completed
-3. Authentication to GitHub Container Registry failed
-
-**Solution**: The pipeline has been updated to run security scanning in a separate job after the build completes.
-
-#### "MANIFEST_UNKNOWN: manifest unknown" Error
-This indicates the Docker image wasn't successfully pushed to the registry:
-1. Check if the build job completed successfully
-2. Verify GitHub Actions has `packages: write` permission
-3. Ensure `GITHUB_TOKEN` has the necessary scopes
-
-#### Kubernetes Validation Warnings
-Warnings like "Failed initializing schema for IngressRoute" are expected and can be ignored:
-- These occur because Traefik CRD schemas aren't available in public schema repositories
-- The pipeline uses `--validate=false` to bypass these false positives
-- Your manifests are still valid and will deploy correctly
-
-### Local Development Issues
-
-#### MkDocs Not Found
-```bash
-pip install -r requirements.txt
-# or
-.\build.ps1 install
-```
-
-#### Docker Build Fails
-```bash
-# Check Docker is running
-docker version
-
-# Clear Docker cache
-docker system prune -a
-
-# Rebuild from scratch
-.\build.ps1 docker-build
-```
-
-## Configuration
-
-The documentation is configured via `mkdocs.yml`:
-
-- **Theme**: Material for MkDocs with dark/light mode support
-- **Plugins**: Search, Mermaid diagrams
-- **Extensions**: Code highlighting, admonitions, tabs, etc.
-- **Navigation**: Organized by functional areas
-
-### Dependencies
-
-The project uses the latest stable versions:
-
-- **MkDocs**: 1.6+ (documentation generator)
-- **Material for MkDocs**: 9.5+ (theme with advanced features)
-- **Mermaid Plugin**: 1.1+ (diagram support)
-- **PyMdown Extensions**: 10.8+ (enhanced Markdown features)
-
-All dependencies are automatically updated to their latest compatible versions.
-
-## Branching Strategy and Workflow
-
-This project follows a GitFlow-inspired branching strategy similar to the Keycloak theme workflow:
-
-### Branch Structure
-
-- **`main`**: Production-ready code. Triggers production deployment and creates releases.
-- **`develop`**: Integration branch for features. Triggers staging deployment.
-- **`feature/*`**: Feature development branches. Triggers validation workflows only.
-
-### Workflow
-
-1. **Feature Development**:
-   ```bash
-   # Create feature branch from develop
-   git checkout develop
-   git pull origin develop
-   git checkout -b feature/your-feature-name
-   
-   # Make your changes and push
-   git add .
-   git commit -m "feat: add your feature"
-   git push origin feature/your-feature-name
-   ```
-
-2. **Feature Integration**:
-   - Create PR from `feature/your-feature-name` to `develop`
-   - Feature validation workflow runs automatically
-   - After review and approval, merge to `develop`
-   - No deployment (develop is for integration only)
-
-3. **Release Preparation**:
-   - Create PR from `develop` to `main`
-   - After review and approval, merge to `main`
-   - No deployment (main is for release preparation only)
-
-4. **Production Deployment**:
-   ```bash
-   # Create version tag from main to trigger pipeline
-   git checkout main
-   git pull origin main
-   git tag -a v1.0.0 -m "Release version 1.0.0"
-   git push origin v1.0.0
-   ```
-   
-   Then **manually create the GitHub release**:
-   1. Go to [GitHub Releases](https://github.com/ITlusions/ITL.identity.platform/releases)
-   2. Click "Create a new release"
-   3. Select tag: `v1.0.0`
-   4. Add title: "Identity Platform Documentation v1.0.0"
-   5. Write release notes
-   6. Mark as pre-release if it's alpha/beta/rc/dev
-   7. Publish release
-   
-   The pipeline will automatically upload artifacts to your release.
-
-### CI/CD Behavior
-
-| Branch/Tag Type | Build | Test | Deploy | Artifacts | Manual Release Required |
-|-----------------|-------|------|--------|-----------|------------------------|
-| `feature/*` | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `develop` | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `main` | ✅ | ✅ | ❌ | ❌ | ❌ |
-| `v*` tags | ✅ | ✅ | ✅ | ✅ | ✅ |
-| PRs | ✅ | ✅ | ❌ | ❌ | ❌ |
-
-**Note**: Version tags (`v*`) trigger deployment and artifact upload to **manually created** GitHub releases.
-
-### Artifacts and Releases
-
-- **Feature branches**: Validation only, no artifacts created
-- **Develop branch**: Validation only, no artifacts created  
-- **Main branch**: Validation only, no artifacts created
-- **Version tags**: Artifacts uploaded to manually created releases:
-  - Docker images with semantic version tags
-  - Documentation site archive (`identity-docs-site-v*.tar.gz`)
-  - Helm chart package (`identity-docs-v*.tgz`)
-  - Production deployment to Kubernetes cluster
-
-**Workflow**: Create tag → Create release manually → Pipeline uploads artifacts automatically
-
-## Contributing
-
-### Adding New Content
-
-1. Create new Markdown files in the appropriate `docs/` subdirectory
-2. Update navigation in `mkdocs.yml` if needed
-3. Use relative links for internal references
-4. Follow the existing style and structure
-
-### Markdown Guidelines
-
-- Use heading levels consistently (# for page title, ## for main sections)
-- Include code examples with proper syntax highlighting
-- Use admonitions for important notes, warnings, and tips
-- Add diagrams using Mermaid when helpful
-
-### Example Admonitions
-
-```markdown
-!!! note "Information"
-    This is an informational note.
-
-!!! warning "Important"
-    This is a warning.
-
-!!! tip "Pro Tip"
-    This is a helpful tip.
-```
-
-### Mermaid Diagrams
-
-```markdown
-```mermaid
-graph LR
-    A[Start] --> B[Process]
-    B --> C[End]
-```
-```
-
-## Features
-
-- 📖 **Rich Documentation**: Comprehensive architecture and implementation guides
-- 🎨 **Material Design**: Modern, responsive theme with dark/light mode
-- 🔍 **Full-text Search**: Built-in search functionality
-- 📊 **Mermaid Diagrams**: Interactive architecture diagrams
-- 📱 **Mobile Friendly**: Responsive design for all devices
-- 🔗 **Cross-references**: Easy navigation between sections
-- 💻 **Code Highlighting**: Syntax highlighting for multiple languages
-
-## License
-
-This documentation is part of the ITL Identity Platform project.
-
----
-
-For questions or contributions, please refer to the main project repository.
+*Bringing order to distributed documentation, one API call at a time.* 🚀

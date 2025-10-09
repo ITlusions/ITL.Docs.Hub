@@ -1,0 +1,177 @@
+name: Production Release
+
+on:
+  release:
+    types: [published, released]
+  push:
+    tags:
+      - "v*"
+  workflow_call:
+
+env:
+  REGISTRY: ghcr.io
+  FRONTEND_IMAGE_NAME: itlusions/docs-hub-frontend
+  API_IMAGE_NAME: itlusions/docs-hub-api
+
+jobs:
+  # Deploy only for version tags
+  deploy:
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    environment: production
+    permissions:
+      contents: write
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Helm
+      uses: azure/setup-helm@v3
+      with:
+        version: '3.12.0'
+
+    - name: Generate production manifests
+      run: |
+        helm template docs-hub charts/docs-hub \
+          --set frontend.image.tag=${{ github.ref_name }} \
+          --set api.image.tag=${{ github.ref_name }} \
+          --set global.domain=docs.itlusions.com \
+          --validate=false > manifests-production.yaml
+
+    - name: Deploy to production
+      run: |
+        echo "Deploying to production environment"
+        echo "Version: ${{ github.ref_name }}"
+        echo "Frontend Image: ${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:${{ github.ref_name }}"
+        echo "API Image: ${{ env.REGISTRY }}/${{ env.API_IMAGE_NAME }}:${{ github.ref_name }}"
+        # Add your production deployment logic here
+        # kubectl apply -f manifests-production.yaml or ArgoCD sync
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Build documentation site
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        mkdocs build
+
+    - name: Create release artifacts
+      run: |
+        # Create release package directory
+        mkdir -p release-artifacts
+        
+        # Create documentation archive
+        tar -czf release-artifacts/docs-hub-site-${{ github.ref_name }}.tar.gz -C site .
+        
+        # Package Helm chart for release (local copy)
+        CHART_VERSION=$(echo "${{ github.ref_name }}" | sed 's/^v//')
+        helm package charts/docs-hub \
+          --version "$CHART_VERSION" \
+          --app-version "${{ github.ref_name }}" \
+          --destination release-artifacts/
+        
+        # Download the installation instructions from the helm-package job
+        echo "📋 Creating Helm installation guide..."
+        cat > release-artifacts/HELM_INSTALLATION.md << EOF
+        # ITL Documentation Hub Helm Chart Installation Guide
+        
+        ## Version: ${{ github.ref_name }}
+        
+        ### Option 1: Install from GitHub Container Registry (Recommended)
+        
+        \`\`\`bash
+        # Login to GitHub Container Registry
+        helm registry login ghcr.io -u ${{ github.actor }}
+        
+        # Install the chart
+        helm install docs-hub oci://ghcr.io/itlusions/helm/docs-hub --version $CHART_VERSION
+        \`\`\`
+        
+        ### Option 2: Install from Release Assets
+        
+        \`\`\`bash
+        # Download the chart from this release
+        wget https://github.com/ITlusions/ITL.Docs.Hub/releases/download/${{ github.ref_name }}/docs-hub-$CHART_VERSION.tgz
+        
+        # Install the chart
+        helm install docs-hub ./docs-hub-$CHART_VERSION.tgz
+        \`\`\`
+        
+        ### Custom Values Example
+        
+        \`\`\`yaml
+        # values.yaml
+        frontend:
+          image:
+            tag: "${{ github.ref_name }}"
+        api:
+          image:
+            tag: "${{ github.ref_name }}"
+        
+        ingressRoute:
+          enabled: true
+        
+        global:
+          domain: docs.yourdomain.com
+        
+        resources:
+          frontend:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+          api:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+        \`\`\`
+        
+        \`\`\`bash
+        helm install docs-hub oci://ghcr.io/itlusions/helm/docs-hub \\
+          --version $CHART_VERSION \\
+          --values values.yaml
+        \`\`\`
+        
+        ### Chart Information
+        - **Chart Version**: $CHART_VERSION
+        - **App Version**: ${{ github.ref_name }}
+        - **OCI Registry**: oci://ghcr.io/itlusions/helm/docs-hub
+        - **Documentation**: https://docs.itlusions.com/
+        - **Repository**: https://github.com/ITlusions/ITL.Docs.Hub
+        EOF
+        
+        echo "📦 Release artifacts created:"
+        ls -la release-artifacts/
+
+    - name: Upload Artifacts to Existing Release
+      run: |
+        # Upload artifacts to the existing release
+        echo "Uploading artifacts to existing release ${{ github.ref_name }}..."
+        
+        # Check if release exists
+        if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+          echo "✅ Release ${{ github.ref_name }} exists"
+          
+          # Upload all artifacts to the existing release
+          for file in release-artifacts/*; do
+            echo "📦 Uploading: $(basename "$file")"
+            gh release upload "${{ github.ref_name }}" "$file" --clobber
+          done
+          
+          echo "✅ All artifacts uploaded successfully"
+        else
+          echo "❌ Release ${{ github.ref_name }} does not exist"
+          echo "Please create the release manually first, then re-run the workflow"
+          exit 1
+        fi
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

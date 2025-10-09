@@ -1,0 +1,170 @@
+name: Build and Push Docker Images
+
+on:
+  push:
+    branches: 
+      - main
+      - develop
+    paths: 
+      - 'docs/**'
+      - 'api/**'
+      - 'mkdocs.yml'
+      - 'requirements.txt'
+      - 'Dockerfile*'
+      - '.github/workflows/build.yml'
+  release:
+    types: [published, released]
+  workflow_call:
+    inputs:
+      force_rebuild:
+        description: 'Force rebuild Docker images (ignore cache)'
+        required: false
+        default: false
+        type: boolean
+    outputs:
+      frontend-image-digest:
+        description: "Frontend image digest"
+        value: ${{ jobs.build.outputs.frontend-image-digest }}
+      api-image-digest:
+        description: "API image digest"
+        value: ${{ jobs.build.outputs.api-image-digest }}
+      frontend-image-tags:
+        description: "Frontend image tags"
+        value: ${{ jobs.build.outputs.frontend-image-tags }}
+      api-image-tags:
+        description: "API image tags"
+        value: ${{ jobs.build.outputs.api-image-tags }}
+
+env:
+  REGISTRY: ghcr.io
+  FRONTEND_IMAGE_NAME: itlusions/docs-hub-frontend
+  API_IMAGE_NAME: itlusions/docs-hub-api
+
+jobs:
+  # Build and push Docker images
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      security-events: write
+
+    outputs:
+      frontend-image-digest: ${{ steps.build-frontend.outputs.digest }}
+      api-image-digest: ${{ steps.build-api.outputs.digest }}
+      frontend-image-tags: ${{ steps.meta-frontend.outputs.tags }}
+      api-image-tags: ${{ steps.meta-api.outputs.tags }}
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: api/package-lock.json
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v3
+
+    - name: Log in to Container Registry
+      if: github.event_name != 'pull_request'
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Extract frontend metadata
+      id: meta-frontend
+      uses: docker/metadata-action@v5
+      with:
+        images: ghcr.io/itlusions/docs-hub-frontend
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=semver,pattern={{major}}
+          type=sha,prefix=sha-,format=short
+          type=raw,value=latest,enable={{is_default_branch}}
+        flavor: |
+          latest=auto
+
+    - name: Extract API metadata
+      id: meta-api
+      uses: docker/metadata-action@v5
+      with:
+        images: ghcr.io/itlusions/docs-hub-api
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=semver,pattern={{version}}
+          type=semver,pattern={{major}}.{{minor}}
+          type=semver,pattern={{major}}
+          type=sha,prefix=sha-,format=short
+          type=raw,value=latest,enable={{is_default_branch}}
+        flavor: |
+          latest=auto
+
+    - name: Build and push Frontend Docker image
+      id: build-frontend
+      uses: docker/build-push-action@v5
+      with:
+        context: .
+        file: Dockerfile.frontend
+        push: ${{ github.event_name != 'pull_request' }}
+        tags: ${{ steps.meta-frontend.outputs.tags }}
+        labels: ${{ steps.meta-frontend.outputs.labels }}
+        cache-from: ${{ (inputs.force_rebuild == true) && 'type=registry' || 'type=gha' }}
+        cache-to: type=gha,mode=max
+        platforms: linux/amd64,linux/arm64
+        no-cache: ${{ inputs.force_rebuild == true }}
+
+    - name: Build and push API Docker image
+      id: build-api
+      uses: docker/build-push-action@v5
+      with:
+        context: ./api
+        file: ./api/Dockerfile
+        push: ${{ github.event_name != 'pull_request' }}
+        tags: ${{ steps.meta-api.outputs.tags }}
+        labels: ${{ steps.meta-api.outputs.labels }}
+        cache-from: ${{ (inputs.force_rebuild == true) && 'type=registry' || 'type=gha' }}
+        cache-to: type=gha,mode=max
+        platforms: linux/amd64,linux/arm64
+        no-cache: ${{ inputs.force_rebuild == true }}
+
+    - name: Build documentation site
+      if: github.event_name != 'pull_request'
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        mkdocs build
+
+    - name: Upload documentation artifacts
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: docs-hub-site
+        path: site/
+        if-no-files-found: error
+        retention-days: 30
+        overwrite: true
+
+    - name: Upload Helm chart artifacts
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-artifact@v4
+      with:
+        name: docs-hub-helm
+        path: charts/docs-hub/
+        if-no-files-found: error
+        retention-days: 30
+        overwrite: true

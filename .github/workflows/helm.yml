@@ -1,0 +1,64 @@
+name: Helm Chart Validation
+
+on:
+  push:
+    branches: 
+      - main
+      - develop
+      - 'feature/**'
+    paths: 
+      - 'charts/**'
+      - '.github/workflows/helm.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'charts/**'
+  workflow_call:
+
+jobs:
+  # Lint Helm chart
+  helm-lint:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Helm
+      uses: azure/setup-helm@v3
+      with:
+        version: '3.12.0'
+
+    - name: Add Helm repositories
+      run: |
+        helm repo add bitnami https://charts.bitnami.com/bitnami
+        helm repo update
+
+    - name: Update Helm dependencies
+      run: |
+        cd charts/docs-hub
+        helm dependency update
+
+    - name: Lint Helm chart
+      run: |
+        helm lint charts/docs-hub --strict
+
+    - name: Validate Helm templates (disable schema validation)
+      run: |
+        helm template docs-hub charts/docs-hub \
+          --validate=false \
+          --dry-run > /dev/null
+
+    - name: Generate manifests without validation
+      run: |
+        helm template docs-hub charts/docs-hub \
+          --validate=false > manifests-test.yaml
+
+    - name: Validate Kubernetes manifests with kubeval
+      run: |
+        # Install kubeval for validation
+        curl -L https://github.com/instrumenta/kubeval/releases/latest/download/kubeval-linux-amd64.tar.gz | tar xz
+        sudo mv kubeval /usr/local/bin
+        # Validate with missing schemas ignored and skip Traefik CRDs
+        kubeval manifests-test.yaml \
+          --ignore-missing-schemas \
+          --skip-kinds IngressRoute,Middleware,ServiceMonitor

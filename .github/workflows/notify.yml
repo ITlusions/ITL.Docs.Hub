@@ -1,0 +1,222 @@
+name: Notifications
+
+on:
+  workflow_run:
+    workflows: [
+      "Production Release",
+      "ArgoCD Deployment"
+    ]
+    types:
+      - completed
+  workflow_call:
+    inputs:
+      status:
+        description: 'Deployment status'
+        required: true
+        type: string
+      environment:
+        description: 'Target environment'
+        required: false
+        default: 'production'
+        type: string
+
+jobs:
+  notify-teams:
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+    - name: Notify Microsoft Teams
+      shell: bash
+      run: |
+        # Check if Teams webhook is configured
+        if [ -z "${{ secrets.TEAMS_WEBHOOK }}" ]; then
+          echo "🔕 Teams webhook not configured, skipping notification"
+          exit 0
+        fi
+        
+        echo "📧 Preparing Teams notification..."
+        
+        # Determine status based on input or workflow run result
+        if [ "${{ inputs.status }}" != "" ]; then
+          STATUS="${{ inputs.status }}"
+          TRIGGER="Manual (by ${{ github.actor }})"
+          if [ "${{ inputs.environment }}" != "" ]; then
+            TRIGGER="$TRIGGER → ${{ inputs.environment }}"
+          fi
+        else
+          STATUS="${{ github.event.workflow_run.conclusion }}"
+          TRIGGER="Automatic (${{ github.event.workflow_run.event }})"
+        fi
+        
+        echo "Status: $STATUS"
+        echo "Actor: ${{ github.actor }}"
+        echo "Ref: ${{ github.ref_name }}"
+        echo "Event: ${{ github.event_name }}"
+        echo "Trigger: $TRIGGER"
+        
+        # Determine status and color
+        case "$STATUS" in
+          "success") COLOR="Good"; EMOJI="✅" ;;
+          "failure") COLOR="Attention"; EMOJI="❌" ;;
+          "cancelled") COLOR="Warning"; EMOJI="⚠️" ;;
+          *) COLOR="Warning"; EMOJI="⚠️" ;;
+        esac
+        
+        # Truncate commit SHA for display
+        SHORT_SHA=$(echo "${{ github.sha }}" | cut -c1-8)
+        
+        # Truncate webhook URL for logging (show only first 50 chars)
+        WEBHOOK_PREVIEW=$(echo "${{ secrets.TEAMS_WEBHOOK }}" | cut -c1-50)
+        echo "🔗 Webhook URL: ${WEBHOOK_PREVIEW}..."
+        
+        # Validate webhook URL format
+        if [[ "${{ secrets.TEAMS_WEBHOOK }}" == *"outlook.office.com/webhook"* ]]; then
+          echo "✅ Direct Teams webhook detected"
+          MESSAGE_TYPE="teams"
+        elif [[ "${{ secrets.TEAMS_WEBHOOK }}" == *"powerplatform.com"* ]] && [[ "${{ secrets.TEAMS_WEBHOOK }}" == *"powerautomate"* ]]; then
+          echo "✅ Power Automate workflow webhook detected"
+          MESSAGE_TYPE="powerautomate"
+        else
+          echo "⚠️  Warning: Webhook URL format may be incorrect"
+          echo "Expected: Teams webhook or Power Automate workflow URL"
+          MESSAGE_TYPE="unknown"
+        fi
+        
+        echo "🎨 Message color: $COLOR ($EMOJI)"
+        
+        # Create appropriate message payload based on webhook type
+        if [ "$MESSAGE_TYPE" = "powerautomate" ]; then
+          echo "📝 Creating Power Automate payload..."
+          # Power Automate expects simpler JSON structure
+          CHART_VERSION=$(echo "${{ github.ref_name }}" | sed 's/^v//')
+          cat > teams_payload.json << EOF
+        {
+          "title": "ITL Documentation Hub Deployment",
+          "status": "$STATUS",
+          "emoji": "$EMOJI",
+          "color": "$COLOR",
+          "version": "${{ github.ref_name }}",
+          "commit": "$SHORT_SHA",
+          "actor": "${{ github.actor }}",
+          "trigger": "$TRIGGER",
+          "workflow_url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+          "repository": "${{ github.repository }}",
+          "event": "${{ github.event_name }}",
+          "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+          "helm_chart": {
+            "version": "$CHART_VERSION",
+            "registry": "oci://ghcr.io/itlusions/helm/docs-hub"
+          },
+          "documentation_url": "https://docs.itlusions.com/",
+          "components": {
+            "frontend": "ghcr.io/itlusions/docs-hub-frontend:${{ github.ref_name }}",
+            "api": "ghcr.io/itlusions/docs-hub-api:${{ github.ref_name }}"
+          }
+        }
+        EOF
+        else
+          echo "📝 Creating Teams MessageCard payload..."
+          # Direct Teams webhook expects MessageCard format
+          CHART_VERSION=$(echo "${{ github.ref_name }}" | sed 's/^v//')
+          cat > teams_payload.json << EOF
+        {
+          "@type": "MessageCard",
+          "@context": "http://schema.org/extensions",
+          "summary": "ITL Documentation Hub Deployment",
+          "themeColor": "$COLOR",
+          "sections": [
+            {
+              "activityTitle": "ITL Documentation Hub",
+              "activitySubtitle": "Build and Deploy Documentation Hub",
+              "activityImage": "https://github.com/ITlusions.png",
+              "facts": [
+                {
+                  "name": "Status:",
+                  "value": "$STATUS $EMOJI"
+                },
+                {
+                  "name": "Version:",
+                  "value": "${{ github.ref_name }}"
+                },
+                {
+                  "name": "Commit:",
+                  "value": "$SHORT_SHA"
+                },
+                {
+                  "name": "Trigger:",
+                  "value": "$TRIGGER"
+                },
+                {
+                  "name": "Actor:",
+                  "value": "${{ github.actor }}"
+                },
+                {
+                  "name": "Helm Chart:",
+                  "value": "v$CHART_VERSION available in GHCR"
+                },
+                {
+                  "name": "Components:",
+                  "value": "Frontend + API containers built"
+                }
+              ],
+              "markdown": true
+            }
+          ],
+          "potentialAction": [
+            {
+              "@type": "OpenUri",
+              "name": "View Workflow",
+              "targets": [
+                {
+                  "os": "default",
+                  "uri": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                }
+              ]
+            },
+            {
+              "@type": "OpenUri",
+              "name": "View Documentation",
+              "targets": [
+                {
+                  "os": "default",
+                  "uri": "https://docs.itlusions.com/"
+                }
+              ]
+            }
+          ]
+        }
+        EOF
+        fi
+        
+        echo "📝 Message payload created for $MESSAGE_TYPE"
+        echo "📄 Payload preview:"
+        jq '.' teams_payload.json || cat teams_payload.json
+        
+        # Send to Teams
+        echo "📤 Sending notification to Teams..."
+        RESPONSE=$(curl -s -w "\n%{http_code}" -H "Content-Type: application/json" \
+             -d @teams_payload.json \
+             "${{ secrets.TEAMS_WEBHOOK }}")
+        
+        HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+        RESPONSE_BODY=$(echo "$RESPONSE" | head -n -1)
+        
+        echo "📊 HTTP Response Code: $HTTP_CODE"
+        if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "202" ]; then
+          echo "✅ Teams notification sent successfully!"
+          if [ "$HTTP_CODE" = "202" ]; then
+            echo "ℹ️  Message accepted for async processing"
+          fi
+          echo ""
+          echo "🔍 Troubleshooting if no message appears in Teams:"
+          echo "1. Check if the webhook connector is still active in Teams"
+          echo "2. Verify the Teams channel where the connector was configured"
+          echo "3. Check if the connector has been removed or disabled"
+          echo "4. Try sending a test message to the webhook URL manually"
+        else
+          echo "❌ Teams notification failed!"
+          echo "Response: $RESPONSE_BODY"
+          # Don't exit with error for notification failures
+        fi
+      env:
+        TEAMS_WEBHOOK: ${{ secrets.TEAMS_WEBHOOK }}

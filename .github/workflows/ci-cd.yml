@@ -1,0 +1,121 @@
+name: CI/CD Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: false
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+      force_rebuild:
+        description: 'Force rebuild Docker images (ignore cache)'
+        required: false
+        default: false
+        type: boolean
+      skip_tests:
+        description: 'Skip documentation tests'
+        required: false
+        default: false
+        type: boolean
+      deploy_argocd:
+        description: 'Deploy to ArgoCD (update ApplicationSet)'
+        required: false
+        default: true
+        type: boolean
+  release:
+    types: [published, released]
+  push:
+    branches: 
+      - main
+      - develop
+      - 'feature/**'
+    tags:
+      - "v*"
+    paths: 
+      - 'docs/**'
+      - 'api/**'
+      - 'mkdocs.yml'
+      - 'requirements.txt'
+      - 'Dockerfile*'
+      - 'charts/**'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'docs/**'
+      - 'api/**'
+      - 'mkdocs.yml'
+      - 'requirements.txt'
+      - 'Dockerfile*'
+      - 'charts/**'
+
+jobs:
+  # Test and validation phase
+  test:
+    uses: ./.github/workflows/test.yml
+    with:
+      skip_tests: ${{ inputs.skip_tests || false }}
+
+  # Helm chart validation
+  helm-lint:
+    uses: ./.github/workflows/helm.yml
+
+  # Build and push Docker images (only for non-PR events)
+  build:
+    needs: [test, helm-lint]
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/build.yml
+    with:
+      force_rebuild: ${{ inputs.force_rebuild || false }}
+    secrets: inherit
+
+  # Security scanning (runs after build)
+  security:
+    needs: [build]
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/security.yml
+    secrets: inherit
+
+  # Package Helm chart for releases
+  helm-package:
+    needs: [helm-lint]
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/helm-package.yml
+    secrets: inherit
+
+  # Deploy to ArgoCD
+  argocd-deploy:
+    needs: [build]
+    if: |
+      github.event_name != 'pull_request' && (
+        (github.event_name == 'workflow_dispatch' && inputs.deploy_argocd) ||
+        (github.event_name != 'workflow_dispatch' && (
+          startsWith(github.ref, 'refs/tags/v') || 
+          github.ref == 'refs/heads/main'
+        ))
+      )
+    uses: ./.github/workflows/argocd.yml
+    with:
+      environment: ${{ inputs.environment || (startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging') }}
+    secrets: inherit
+
+  # Production release (only for version tags)
+  release:
+    needs: [build, helm-package, security, argocd-deploy]
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/release.yml
+    secrets: inherit
+
+  # Send notifications
+  notify:
+    needs: [release, argocd-deploy]
+    if: always() && (needs.release.result != 'cancelled' || needs.argocd-deploy.result != 'cancelled')
+    uses: ./.github/workflows/notify.yml
+    with:
+      status: ${{ (needs.release.result == 'success' || needs.argocd-deploy.result == 'success') && 'success' || 'failure' }}
+      environment: ${{ inputs.environment || (startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging') }}
+    secrets: inherit

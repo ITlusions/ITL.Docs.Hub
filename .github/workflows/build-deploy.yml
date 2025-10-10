@@ -428,6 +428,10 @@ jobs:
         sed -i "s/version: .*/version: $CHART_VERSION/" charts/docs-hub/Chart.yaml
         sed -i "s/appVersion: .*/appVersion: ${{ github.ref_name }}/" charts/docs-hub/Chart.yaml
         
+        # Update dependencies before packaging
+        echo "🔄 Updating Helm dependencies..."
+        helm dependency update charts/docs-hub/
+        
         # Package the chart
         helm package charts/docs-hub \
           --version "$CHART_VERSION" \
@@ -829,6 +833,11 @@ jobs:
         
         # Package Helm chart for release (local copy)
         CHART_VERSION=$(echo "${{ github.ref_name }}" | sed 's/^v//')
+        
+        # Update dependencies before packaging
+        echo "🔄 Updating Helm dependencies for release artifacts..."
+        helm dependency update charts/docs-hub/
+        
         helm package charts/docs-hub \
           --version "$CHART_VERSION" \
           --app-version "${{ github.ref_name }}" \

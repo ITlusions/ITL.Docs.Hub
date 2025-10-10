@@ -33,8 +33,6 @@ on:
       - main
       - develop
       - 'feature/**'
-    tags:
-      - "v*"
     paths: 
       - 'docs/**'
       - 'api/**'

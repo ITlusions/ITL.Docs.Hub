@@ -1,5 +1,5 @@
 # Frontend Dockerfile for ITL Documentation Hub
-FROM nginx:1.26-alpine
+FROM nginx:alpine
 
 # Update system packages and install security patches
 RUN apk update && apk upgrade && \

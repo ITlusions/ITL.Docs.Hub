@@ -1,14 +1,14 @@
 # Frontend Dockerfile for ITL Documentation Hub
 FROM nginx:1.29.2-alpine-slim
 
-# Update system packages and install security patches with version constraints
+# Update system packages and install security patches
 RUN apk update && apk upgrade && \
     apk add --no-cache \
     openssl \
-    python3=~3.12 \
-    py3-pip=~24.2 \
-    git=~2.47 \
-    curl=~8.11 \
+    python3 \
+    py3-pip \
+    git \
+    curl \
     && rm -rf /var/cache/apk/*
 
 # Set working directory for build

@@ -563,18 +563,13 @@ jobs:
         retention-days: 90
         overwrite: true
 
-  # Deploy ArgoCD ApplicationSet for GitOps automation
+  # Deploy ArgoCD ApplicationSet for GitOps automation (manual only)
   argocd-deploy:
     needs: [helm-package]
     runs-on: ubuntu-latest
-    if: |
-      (github.event_name == 'workflow_dispatch' && inputs.deploy_argocd) ||
-      (github.event_name != 'workflow_dispatch' && (
-        startsWith(github.ref, 'refs/tags/v') || 
-        github.ref == 'refs/heads/main'
-      ))
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_argocd
     environment: 
-      name: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || (startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging') }}
+      name: ${{ inputs.environment }}
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
@@ -790,7 +785,7 @@ jobs:
 
   # Deploy only for version tags
   deploy:
-    needs: [build, helm-package, security-scan, argocd-deploy]
+    needs: [build, helm-package, security-scan]
     runs-on: ubuntu-latest
     if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
     environment: production
@@ -957,7 +952,7 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   notify-teams:
-    needs: [deploy, argocd-deploy]
+    needs: [deploy]
     runs-on: ubuntu-latest
     if: always() && needs.deploy.result != 'cancelled'
     steps:
@@ -1041,7 +1036,7 @@ jobs:
             "version": "$CHART_VERSION",
             "registry": "oci://ghcr.io/itlusions/helm/docs-hub"
           },
-          "argocd_deployment": "${{ needs.argocd-deploy.result }}",
+          "argocd_deployment": "manual-only",
           "documentation_url": "https://docs.itlusions.com/",
           "components": {
             "frontend": "${{ env.REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:${{ github.ref_name }}",
@@ -1095,7 +1090,7 @@ jobs:
                 },
                 {
                   "name": "ArgoCD Deployment:",
-                  "value": "${{ needs.argocd-deploy.result == 'success' && '✅ ApplicationSet Updated' || needs.argocd-deploy.result == 'failure' && '❌ ApplicationSet Failed' || needs.argocd-deploy.result == 'skipped' && '⏭️ Skipped' || '⏳ In Progress' }}"
+                  "value": "🔧 Manual Deployment Only"
                 }
               ],
               "markdown": true

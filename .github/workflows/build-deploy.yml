@@ -532,6 +532,15 @@ jobs:
         echo "📋 Installation instructions generated"
         cat helm-install-instructions.md
 
+    - name: Upload Helm package artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: helm-chart-package
+        path: helm-packages/*.tgz
+        if-no-files-found: error
+        retention-days: 30
+        overwrite: true
+
     - name: Upload installation instructions
       uses: actions/upload-artifact@v4
       with:

@@ -35,7 +35,8 @@
     "supertest": "^7.1.4"
   },
   "overrides": {
-    "cross-spawn": "^7.0.6"
+    "cross-spawn": "^7.0.6",
+    "brace-expansion": "^2.0.2"
   },
   "_overrides_comment": "Security override: cross-spawn >=7.0.5 required to fix CVE-2024-21538",
   "keywords": [

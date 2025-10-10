@@ -388,11 +388,10 @@ jobs:
       with:
         sarif_file: 'trivy-results-${{ matrix.image.name }}.sarif'
 
-  # Package and push Helm chart to GHCR
+  # Package Helm chart (always run to catch packaging issues early)
   helm-package:
     needs: [helm-lint]
     runs-on: ubuntu-latest
-    if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: read
       packages: write
@@ -415,18 +414,27 @@ jobs:
 
     - name: Package Helm chart
       run: |
-        echo "📦 Packaging Helm chart for version ${{ github.ref_name }}"
+        echo "📦 Packaging Helm chart for ref: ${{ github.ref_name }}"
         
         # Create helm packages directory
         mkdir -p helm-packages
         
-        # Package the chart with the version from the tag (remove 'v' prefix)
-        CHART_VERSION=$(echo "${{ github.ref_name }}" | sed 's/^v//')
-        echo "Chart version: $CHART_VERSION"
+        # Determine version based on event type
+        if [[ "${{ github.event_name }}" == "release" ]] || [[ "${{ github.ref_name }}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+          # For releases or version tags, use the tag version
+          CHART_VERSION=$(echo "${{ github.ref_name }}" | sed 's/^v//')
+          APP_VERSION="${{ github.ref_name }}"
+          echo "📋 Release build - Chart version: $CHART_VERSION, App version: $APP_VERSION"
+        else
+          # For regular builds, use branch name with commit SHA
+          CHART_VERSION="0.0.0-${{ github.ref_name }}-${{ github.sha }}"
+          APP_VERSION="${{ github.sha }}"
+          echo "🔧 Development build - Chart version: $CHART_VERSION, App version: $APP_VERSION"
+        fi
         
-        # Update Chart.yaml with the release version
+        # Update Chart.yaml with the determined version
         sed -i "s/version: .*/version: $CHART_VERSION/" charts/docs-hub/Chart.yaml
-        sed -i "s/appVersion: .*/appVersion: ${{ github.ref_name }}/" charts/docs-hub/Chart.yaml
+        sed -i "s/appVersion: .*/appVersion: $APP_VERSION/" charts/docs-hub/Chart.yaml
         
         # Update dependencies before packaging
         echo "🔄 Updating Helm dependencies..."
@@ -435,13 +443,14 @@ jobs:
         # Package the chart
         helm package charts/docs-hub \
           --version "$CHART_VERSION" \
-          --app-version "${{ github.ref_name }}" \
+          --app-version "$APP_VERSION" \
           --destination helm-packages/
         
         echo "✅ Chart packaged successfully"
         ls -la helm-packages/
 
     - name: Push Helm chart to GHCR
+      if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
       run: |
         echo "🚀 Pushing Helm chart to GitHub Container Registry"
         
@@ -477,6 +486,7 @@ jobs:
         helm show chart "oci://$CHART_REPO" --version "$CHART_VERSION" || echo "⚠️ Chart verification failed (may be due to propagation delay)"
 
     - name: Generate installation instructions
+      if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
       run: |
         CHART_VERSION=$(echo "${{ github.ref_name }}" | sed 's/^v//')
         CHART_REPO="${{ env.REGISTRY }}/itlusions/helm/docs-hub"
@@ -544,6 +554,7 @@ jobs:
         overwrite: true
 
     - name: Upload installation instructions
+      if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
       uses: actions/upload-artifact@v4
       with:
         name: helm-install-instructions

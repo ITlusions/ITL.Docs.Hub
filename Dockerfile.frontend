@@ -1,5 +1,5 @@
 # Frontend Dockerfile for ITL Documentation Hub
-FROM python:3.11-slim as builder
+FROM python:3.12-slim as builder
 
 # Set working directory
 WORKDIR /app
@@ -21,7 +21,12 @@ COPY docs/ docs/
 RUN mkdocs build
 
 # Production stage with nginx
-FROM nginx:alpine
+FROM nginx:1.26-alpine
+
+# Update system packages and install security patches
+RUN apk update && apk upgrade && \
+    apk add --no-cache openssl=3.3.5-r0 && \
+    rm -rf /var/cache/apk/*
 
 # Create app user and directories
 RUN addgroup -g 1000 app && \

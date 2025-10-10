@@ -1,4 +1,9 @@
-FROM node:18-alpine
+FROM node:20-alpine3.20
+
+# Update system packages and install security patches
+RUN apk update && apk upgrade && \
+    apk add --no-cache openssl=3.3.5-r0 && \
+    rm -rf /var/cache/apk/*
 
 WORKDIR /app
 

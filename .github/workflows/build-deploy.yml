@@ -27,7 +27,7 @@ on:
         default: true
         type: boolean
   release:
-    types: [published, released]
+    types: [published]
   push:
     branches: 
       - main

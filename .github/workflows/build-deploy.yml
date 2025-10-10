@@ -803,6 +803,9 @@ jobs:
 
     - name: Generate production manifests
       run: |
+        # Update dependencies before templating
+        helm dependency update charts/docs-hub/
+        
         helm template docs-hub charts/docs-hub \
           --set frontend.image.tag=${{ github.ref_name }} \
           --set api.image.tag=${{ github.ref_name }} \

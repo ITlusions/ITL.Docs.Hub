@@ -332,30 +332,27 @@ jobs:
     - name: Determine scan target
       id: scan-target
       run: |
-        # Try multiple tag formats to find the image
-        POSSIBLE_TAGS=(
-          "${{ matrix.image.full_name }}:latest"
-          "${{ matrix.image.full_name }}:main"
-          "${{ matrix.image.full_name }}:main-${{ github.sha }}"
-          "${{ matrix.image.full_name }}:${{ github.sha }}"
-        )
-        
-        echo "Checking available tags in registry for ${{ matrix.image.name }}..."
-        
-        SCAN_IMAGE=""
-        for tag in "${POSSIBLE_TAGS[@]}"; do
-          echo "Checking if $tag exists..."
-          if docker manifest inspect "$tag" > /dev/null 2>&1; then
-            SCAN_IMAGE="$tag"
-            echo "Found working tag: $tag"
-            break
-          fi
-        done
-        
-        if [[ -z "$SCAN_IMAGE" ]]; then
-          echo "No accessible image found. Using first tag from metadata."
-          SCAN_IMAGE="${{ matrix.image.full_name }}:main-${{ github.sha }}"
+        # Use the actual built image tags from the build job
+        if [[ "${{ matrix.image.name }}" == "frontend" ]]; then
+          IMAGE_TAGS="${{ needs.build.outputs.frontend-image-tags }}"
+        else
+          IMAGE_TAGS="${{ needs.build.outputs.api-image-tags }}"
         fi
+        
+        echo "Available image tags for ${{ matrix.image.name }}:"
+        echo "$IMAGE_TAGS"
+        
+        # Pick the first tag from the list (multiline string)
+        SCAN_IMAGE=$(echo "$IMAGE_TAGS" | head -n1)
+        
+        # If no tags available or empty, construct SHA-based tag
+        if [[ -z "$SCAN_IMAGE" ]] || [[ "$SCAN_IMAGE" == "" ]]; then
+          echo "No tags from build output, constructing SHA tag..."
+          SCAN_IMAGE="${{ matrix.image.full_name }}:sha-$(echo ${{ github.sha }} | cut -c1-7)"
+        fi
+        
+        # Clean up any whitespace
+        SCAN_IMAGE=$(echo "$SCAN_IMAGE" | tr -d '[:space:]')
         
         echo "scan-image=${SCAN_IMAGE}" >> $GITHUB_OUTPUT
         echo "Final scan target: ${SCAN_IMAGE}"
@@ -373,6 +370,19 @@ jobs:
         skip-files: '/var/lib/dpkg/status'
         skip-dirs: '/tmp,/var/cache'
         timeout: '10m'
+
+    - name: Debug scan results
+      if: always()
+      run: |
+        echo "🔍 Trivy scan completed for ${{ matrix.image.name }}"
+        echo "Target image: ${{ steps.scan-target.outputs.scan-image }}"
+        echo "Scan result: ${{ steps.trivy-scan.outcome }}"
+        if [[ -f "trivy-results-${{ matrix.image.name }}.sarif" ]]; then
+          echo "✅ SARIF file created: trivy-results-${{ matrix.image.name }}.sarif"
+          echo "File size: $(stat -f%z "trivy-results-${{ matrix.image.name }}.sarif" 2>/dev/null || stat -c%s "trivy-results-${{ matrix.image.name }}.sarif" 2>/dev/null || echo "unknown")"
+        else
+          echo "❌ No SARIF file found"
+        fi
 
     - name: Upload Trivy scan results to GitHub Security tab
       uses: github/codeql-action/upload-sarif@v3

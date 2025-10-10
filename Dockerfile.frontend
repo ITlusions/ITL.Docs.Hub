@@ -4,7 +4,7 @@ FROM nginx:alpine
 # Update system packages and install security patches
 RUN apk update && apk upgrade && \
     apk add --no-cache \
-    openssl=3.3.5-r0 \
+    openssl \
     python3 \
     py3-pip \
     git \

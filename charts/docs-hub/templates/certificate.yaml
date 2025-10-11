@@ -1,0 +1,26 @@
+{{- if and .Values.ingressRoute.enabled .Values.ingressRoute.tls .Values.certificate.enabled }}
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "docs-hub.fullname" . }}-tls
+  namespace: {{ include "docs-hub.namespace" . }}
+  labels:
+    {{- include "docs-hub.labels" . | nindent 4 }}
+spec:
+  # Secret names are always required.
+  secretName: {{ .Values.ingressRoute.tls.secretName }}
+  
+  # At least one of a DNS Name, URI, or IP address is required.
+  dnsNames:
+    - {{ .Values.global.domain }}
+  
+  # Issuer references are always required.
+  issuerRef:
+    name: {{ .Values.certificate.issuer }}
+    # We can reference ClusterIssuers by changing the kind here.
+    # The default value is Issuer (i.e. a locally namespaced Issuer)
+    kind: {{ .Values.certificate.issuerKind }}
+    # This is optional since cert-manager will default to this value however
+    # if you are using an external issuer, change this to that issuer group.
+    group: cert-manager.io
+{{- end }}

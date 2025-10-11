@@ -110,6 +110,12 @@ ingressRoute:
   tls:
     secretName: docs-tls-cert
 
+# Certificate management using cert-manager
+certificate:
+  enabled: true
+  issuer: letsencrypt-issuer
+  issuerKind: ClusterIssuer
+
 # Middleware configuration
 middleware:
   cors:

@@ -24,3 +24,10 @@ maintainers:
 annotations:
   category: Documentation
   
+dependencies:
+  - name: postgresql
+    version: "18.0.8"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: postgresql.enabled
+    tags:
+      - database

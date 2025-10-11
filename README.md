@@ -2,6 +2,8 @@
 
 A modern, dual-service documentation platform that provides a central landing page for all ITlusions documentation sites. The hub consists of a MkDocs Material frontend and a Node.js REST API backend, enabling automatic discovery and aggregation of distributed documentation sites.
 
+**✨ Now powered by [ITL standardized Docker images](https://github.com/ITlusions/ITL.Docker.Hub) for consistent, secure, and streamlined deployment.**
+
 ## 🎯 Purpose
 
 The ITL Documentation Hub serves as:
@@ -11,6 +13,85 @@ The ITL Documentation Hub serves as:
 - **Health Monitoring** - Real-time monitoring of registered documentation sites with uptime tracking
 - **Statistics Dashboard** - Visual insights into documentation usage and site availability
 - **Unified Search** - Cross-documentation search and navigation (planned)
+
+## 🚀 Quick Start
+
+### Prerequisites
+- [Docker](https://www.docker.com/get-started) installed and running
+
+### Development Environment (with live reload)
+```bash
+# Clone the repository
+git clone https://github.com/ITlusions/ITL.Docs.Hub.git
+cd ITL.Docs.Hub
+
+# Start development environment
+./start.ps1              # PowerShell
+# or
+start.bat               # Windows batch
+# or  
+docker-compose --profile dev up
+```
+
+Access at:
+- 📚 **Documentation**: http://localhost:8000 (with live reload)
+- 🔌 **API**: http://localhost:3000
+
+### Production Environment
+```bash
+# Start production environment
+./start-prod.ps1        # PowerShell
+# or
+docker-compose --profile prod up
+```
+
+Access at:
+- 📚 **Documentation**: http://localhost:8080 (optimized static site)
+- 🔌 **API**: http://localhost:3000
+
+### Advanced Docker Management
+```bash
+# Use the comprehensive Docker management script
+./docker.ps1 -Dev       # Start development
+./docker.ps1 -Prod      # Start production
+./docker.ps1 -Stop      # Stop all services
+./docker.ps1 -Build     # Rebuild images
+./docker.ps1 -Clean     # Full cleanup
+```
+
+## 🐳 Docker Architecture
+
+This project uses **ITL standardized Docker images** for consistent and secure deployment:
+
+### Images Used
+
+| Service | Image | Purpose |
+|---------|-------|---------|
+| **Frontend (Dev)** | `ghcr.io/itlusions/itl.docker.hub/mkdocs-dev:latest` | Development with live reload |
+| **Frontend (Prod)** | `ghcr.io/itlusions/itl.docker.hub/mkdocs:latest` | Production static site serving |
+| **API Backend** | Built from `./api/Dockerfile` | Node.js REST API service |
+
+### Benefits of Standardized Images
+
+- ✅ **Consistent Environment**: Same MkDocs setup across all ITL projects
+- ✅ **Security**: Regularly updated base images with vulnerability patches
+- ✅ **Performance**: Optimized nginx configuration and caching
+- ✅ **Developer Experience**: Instant setup with live reload
+- ✅ **Reduced Build Time**: No need to rebuild MkDocs environment
+
+### Container Profiles
+
+```yaml
+# Development Profile
+docker-compose --profile dev up
+# → MkDocs dev server with live reload (port 8000)
+# → API backend (port 3000)
+
+# Production Profile  
+docker-compose --profile prod up
+# → Optimized static site with nginx (port 8080)
+# → API backend (port 3000)
+```
 
 ## 🏗️ Architecture
 
@@ -46,10 +127,11 @@ The hub consists of two main services working together:
 ### Service Components
 
 1. **Frontend Service** (`docs-hub-frontend`)
-   - **Technology**: MkDocs Material + nginx
-   - **Port**: 8080 
+   - **Technology**: ITL Standardized MkDocs Image (Material + nginx)
+   - **Development**: Port 8000 (live reload)
+   - **Production**: Port 8080 (optimized static site)
    - **Purpose**: Serves the documentation landing page with dynamic site registry
-   - **Features**: Statistics dashboard, responsive design, real-time updates
+   - **Features**: Statistics dashboard, responsive design, real-time updates, security headers
 
 2. **API Backend** (`docs-api`) 
    - **Technology**: Node.js + Express

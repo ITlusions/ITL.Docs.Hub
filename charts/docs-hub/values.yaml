@@ -49,6 +49,10 @@ api:
     JWT_SECRET: ""  # Set via secret
     ADMIN_PASSWORD: ""  # Set via secret
     DATABASE_URL: ""  # Auto-generated if PostgreSQL enabled
+    # Rate limiting configuration
+    RATE_LIMIT_WINDOW_MS: "60000"      # 1 minute window (60,000ms)
+    RATE_LIMIT_MAX_REQUESTS: "1000"    # Max 1000 requests per window
+    RATE_LIMIT_SKIP_HEALTH_CHECK: "true"  # Skip rate limiting for health checks
   
   resources:
     limits:

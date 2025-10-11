@@ -427,7 +427,9 @@ jobs:
           echo "📋 Release build - Chart version: $CHART_VERSION, App version: $APP_VERSION"
         else
           # For regular builds, use branch name with commit SHA
-          CHART_VERSION="0.0.0-${{ github.ref_name }}-${{ github.sha }}"
+          # Sanitize ref_name by replacing / with - to comply with SemVer
+          SAFE_REF_NAME=$(echo "${{ github.ref_name }}" | sed 's|/|-|g')
+          CHART_VERSION="0.0.0-${SAFE_REF_NAME}-${{ github.sha }}"
           APP_VERSION="${{ github.sha }}"
           echo "🔧 Development build - Chart version: $CHART_VERSION, App version: $APP_VERSION"
         fi

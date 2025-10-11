@@ -131,6 +131,23 @@ middleware:
     accessControlAllowHeaders:
       - "Content-Type"
       - "Authorization"
+  
+  # HTTPS Redirect configuration
+  httpsRedirect:
+    enabled: true
+    permanent: true  # Use 301 (permanent) instead of 302 (temporary)
+  
+  # Security Headers configuration
+  securityHeaders:
+    enabled: true
+    # HTTP Strict Transport Security (HSTS) - Force HTTPS for 1 year
+    hsts: "max-age=31536000; includeSubDomains; preload"
+    # Prevent iframe embedding (clickjacking protection)
+    frameOptions: "DENY"  # Options: DENY, SAMEORIGIN, or ALLOW-FROM uri
+    # Referrer policy for privacy
+    referrerPolicy: "strict-origin-when-cross-origin"
+    # Content Security Policy (customize as needed)
+    contentSecurityPolicy: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; font-src 'self'; object-src 'none'; media-src 'self'; frame-src 'none';"
 
 # Secrets configuration
 secrets:

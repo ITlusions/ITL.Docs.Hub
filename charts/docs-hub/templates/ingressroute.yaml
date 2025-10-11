@@ -1,8 +1,9 @@
 {{- if .Values.ingressRoute.enabled -}}
+# HTTPS IngressRoute
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: {{ include "docs-hub.fullname" . }}
+  name: {{ include "docs-hub.fullname" . }}-https
   namespace: {{ include "docs-hub.namespace" . }}
   labels:
     {{- include "docs-hub.labels" . | nindent 4 }}
@@ -14,28 +15,58 @@ spec:
   entryPoints:
     {{- toYaml .Values.ingressRoute.entryPoints | nindent 4 }}
   routes:
-    {{- if .Values.frontend.enabled }}
-    # Frontend routes (documentation hub)
-    - match: Host(`{{ .Values.global.domain }}`)
-      kind: Rule
-      services:
-        - name: {{ include "docs-hub.fullname" . }}-frontend
-          port: {{ .Values.frontend.service.port }}
-    {{- end }}
     {{- if .Values.api.enabled }}
-    # API routes
+    # API routes (must come first for PathPrefix matching)
     - match: Host(`{{ .Values.global.domain }}`) && PathPrefix(`/api`)
       kind: Rule
       services:
         - name: {{ include "docs-hub.fullname" . }}-api
           port: {{ .Values.api.service.port }}
-      {{- if .Values.middleware.cors.enabled }}
       middlewares:
+        {{- if .Values.middleware.securityHeaders.enabled }}
+        - name: {{ include "docs-hub.fullname" . }}-security-headers
+        {{- end }}
+        {{- if .Values.middleware.cors.enabled }}
         - name: {{ include "docs-hub.fullname" . }}-cors
         {{- end }}
+    {{- end }}
+    {{- if .Values.frontend.enabled }}
+    # Frontend routes (catch-all, must come after specific paths)
+    - match: Host(`{{ .Values.global.domain }}`)
+      kind: Rule
+      services:
+        - name: {{ include "docs-hub.fullname" . }}-frontend
+          port: {{ .Values.frontend.service.port }}
+      {{- if .Values.middleware.securityHeaders.enabled }}
+      middlewares:
+        - name: {{ include "docs-hub.fullname" . }}-security-headers
+      {{- end }}
     {{- end }}
   {{- if .Values.ingressRoute.tls }}
   tls:
     secretName: {{ .Values.ingressRoute.tls.secretName }}
   {{- end }}
+---
+{{- if .Values.middleware.httpsRedirect.enabled }}
+# HTTP to HTTPS Redirect IngressRoute
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ include "docs-hub.fullname" . }}-http-redirect
+  namespace: {{ include "docs-hub.namespace" . }}
+  labels:
+    {{- include "docs-hub.labels" . | nindent 4 }}
+spec:
+  entryPoints:
+    - web
+  routes:
+    # Redirect all HTTP traffic to HTTPS
+    - match: Host(`{{ .Values.global.domain }}`)
+      kind: Rule
+      services:
+        - name: {{ include "docs-hub.fullname" . }}-frontend
+          port: {{ .Values.frontend.service.port }}
+      middlewares:
+        - name: {{ include "docs-hub.fullname" . }}-https-redirect
+{{- end }}
 {{- end }}

@@ -433,8 +433,8 @@ jobs:
         fi
         
         # Update Chart.yaml with the determined version (only chart version, not dependencies)
-        sed -i "s/^version: .*/version: $CHART_VERSION/" charts/docs-hub/Chart.yaml
-        sed -i "s/^appVersion: .*/appVersion: $APP_VERSION/" charts/docs-hub/Chart.yaml
+        sed -i "s|^version: .*|version: $CHART_VERSION|" charts/docs-hub/Chart.yaml
+        sed -i "s|^appVersion: .*|appVersion: $APP_VERSION|" charts/docs-hub/Chart.yaml
         
         # Update dependencies before packaging
         echo "🔄 Updating Helm dependencies..."

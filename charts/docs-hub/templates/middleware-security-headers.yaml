@@ -1,36 +1,3 @@
-{{- if .Values.middleware.cors.enabled -}}
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: {{ include "docs-hub.fullname" . }}-cors
-  namespace: {{ include "docs-hub.namespace" . }}
-  labels:
-    {{- include "docs-hub.labels" . | nindent 4 }}
-spec:
-  headers:
-    accessControlAllowOriginList:
-      {{- toYaml .Values.middleware.cors.accessControlAllowOriginList | nindent 6 }}
-    accessControlAllowMethods:
-      {{- toYaml .Values.middleware.cors.accessControlAllowMethods | nindent 6 }}
-    accessControlAllowHeaders:
-      {{- toYaml .Values.middleware.cors.accessControlAllowHeaders | nindent 6 }}
-    accessControlMaxAge: 86400
-{{- end }}
----
-{{- if .Values.middleware.httpsRedirect.enabled -}}
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
-  name: {{ include "docs-hub.fullname" . }}-https-redirect
-  namespace: {{ include "docs-hub.namespace" . }}
-  labels:
-    {{- include "docs-hub.labels" . | nindent 4 }}
-spec:
-  redirectScheme:
-    scheme: https
-    permanent: {{ .Values.middleware.httpsRedirect.permanent }}
-{{- end }}
----
 {{- if .Values.middleware.securityHeaders.enabled -}}
 apiVersion: traefik.io/v1alpha1
 kind: Middleware

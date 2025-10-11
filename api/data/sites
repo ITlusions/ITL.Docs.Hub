@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "name": "Identity Platform",
+    "description": "Authentication, authorization, and user management documentation",
+    "url": "https://docs.itlusions.com/identity/",
+    "icon": "material/account-circle",
+    "category": "Platform",
+    "tags": ["authentication", "keycloak", "oauth"],
+    "healthy": true,
+    "page_count": 25,
+    "last_updated": "2025-10-08T22:30:00Z",
+    "version": "v2.1.0"
+  },
+  {
+    "id": 2,
+    "name": "Kubernetes Platform",
+    "description": "Container orchestration and cluster management guides",
+    "url": "https://docs.itlusions.com/k8s/",
+    "icon": "material/kubernetes", 
+    "category": "Platform",
+    "tags": ["kubernetes", "containers", "infrastructure"],
+    "healthy": true,
+    "page_count": 42,
+    "last_updated": "2025-10-08T21:45:00Z",
+    "version": "v1.29.0"
+  },
+  {
+    "id": 3,
+    "name": "Monitoring & Observability",
+    "description": "Prometheus, Grafana, and monitoring stack documentation",
+    "url": "https://docs.itlusions.com/monitoring/",
+    "icon": "material/chart-line",
+    "category": "Operations", 
+    "tags": ["monitoring", "prometheus", "grafana"],
+    "healthy": true,
+    "page_count": 18,
+    "last_updated": "2025-10-08T20:15:00Z",
+    "version": "v2.47.0"
+  },
+  {
+    "id": 4,
+    "name": "Traefik Gateway",
+    "description": "API Gateway and load balancer configuration and troubleshooting",
+    "url": "https://docs.itlusions.com/traefik/",
+    "icon": "material/router-network",
+    "category": "Platform",
+    "tags": ["gateway", "load-balancer", "routing"],
+    "healthy": true,
+    "page_count": 15,
+    "last_updated": "2025-10-08T19:30:00Z",
+    "version": "v3.1.0"
+  },
+  {
+    "id": 5,
+    "name": "ArgoCD GitOps",
+    "description": "Continuous deployment and GitOps workflows",
+    "url": "https://docs.itlusions.com/argocd/", 
+    "icon": "material/git",
+    "category": "Operations",
+    "tags": ["gitops", "deployment", "ci-cd"],
+    "healthy": false,
+    "page_count": 22,
+    "last_updated": "2025-10-07T16:20:00Z",
+    "version": "v2.8.0"
+  },
+  {
+    "id": 6,
+    "name": "JupyterHub Platform",
+    "description": "Multi-user Jupyter notebook environment documentation",
+    "url": "https://docs.itlusions.com/jupyterhub/",
+    "icon": "material/notebook",
+    "category": "Applications",
+    "tags": ["jupyter", "notebooks", "data-science"],
+    "healthy": true,
+    "page_count": 12,
+    "last_updated": "2025-10-08T18:45:00Z",
+    "version": "v4.0.0"
+  }
+]

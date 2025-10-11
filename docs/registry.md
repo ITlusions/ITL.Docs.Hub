@@ -89,68 +89,203 @@ const registryStats = document.getElementById('registry-stats');
 // Load and display documentation sites
 async function loadDocumentationSites() {
   try {
-    // For now, we'll use mock data since the API isn't implemented yet
-    const mockSites = [
+    // Manual registry entries for ITL platform documentation
+    const manualSites = [
       {
-        id: "identity-platform",
-        name: "Identity Platform",
-        description: "Identity and access management platform with OIDC, SAML, and multi-tenant support",
-        url: "https://docs.itlusions.com/identity/",
-        icon: "material/account-key",
+        id: "docs-hub",
+        name: "Documentation Hub",
+        description: "Central documentation hub for all ITL platform services and infrastructure",
+        url: "https://docs.itlusions.com/",
+        icon: "material/book-open-page-variant",
         category: "Platform",
-        tags: ["identity", "auth", "oidc", "saml"],
-        version: "v1.2.3",
-        repository: "ITlusions/ITL.identity.platform",
+        tags: ["documentation", "hub", "registry"],
+        version: "v1.0.10",
+        repository: "ITlusions/ITL.Docs.Hub",
         healthy: true,
         last_check: new Date().toISOString(),
-        page_count: 42,
-        response_time: 150
+        page_count: 12,
+        response_time: 85
       },
       {
         id: "kubernetes-platform",
         name: "Kubernetes Platform",
-        description: "Container orchestration platform with advanced cluster management and monitoring",
+        description: "Enterprise Kubernetes platform with advanced cluster management, backup, and monitoring capabilities",
         url: "https://docs.itlusions.com/k8s/",
         icon: "material/kubernetes",
-        category: "Platform",
-        tags: ["kubernetes", "containers", "orchestration"],
+        category: "Infrastructure",
+        tags: ["kubernetes", "containers", "orchestration", "cluster"],
         version: "v2.1.0",
         repository: "ITlusions/ITL.K8s",
         healthy: true,
         last_check: new Date().toISOString(),
+        page_count: 45,
+        response_time: 120
+      },
+      {
+        id: "identity-platform",
+        name: "Identity Platform",
+        description: "Comprehensive identity and access management with Keycloak, multi-tenancy, and custom themes",
+        url: "https://docs.itlusions.com/identity/",
+        icon: "material/account-key",
+        category: "Platform",
+        tags: ["identity", "auth", "keycloak", "oidc", "saml", "tenants"],
+        version: "v1.5.2",
+        repository: "ITlusions/ITL.identity.platform",
+        healthy: true,
+        last_check: new Date().toISOString(),
         page_count: 38,
-        response_time: 200
+        response_time: 95
       },
       {
         id: "monitoring-stack",
         name: "Monitoring & Observability",
-        description: "Comprehensive monitoring stack with Prometheus, Grafana, and alerting",
+        description: "Complete monitoring solution with Prometheus, Grafana, alerting, and GitHub SSO integration",
         url: "https://docs.itlusions.com/monitoring/",
         icon: "material/chart-line",
-        category: "Platform",
-        tags: ["monitoring", "prometheus", "grafana", "alerting"],
-        version: "v1.8.2",
+        category: "Infrastructure",
+        tags: ["monitoring", "prometheus", "grafana", "alerting", "observability"],
+        version: "v2.0.3",
         repository: "ITlusions/ITL.Prometheus",
         healthy: true,
         last_check: new Date().toISOString(),
-        page_count: 29,
-        response_time: 120
+        page_count: 32,
+        response_time: 110
+      },
+      {
+        id: "argocd-platform",
+        name: "ArgoCD GitOps",
+        description: "GitOps continuous deployment platform with ArgoCD, application sets, and automated workflows",
+        url: "https://docs.itlusions.com/argocd/",
+        icon: "material/git",
+        category: "Infrastructure",
+        tags: ["gitops", "argocd", "deployment", "cd", "automation"],
+        version: "v1.8.1",
+        repository: "ITlusions/ITL.ArgoCD",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 28,
+        response_time: 135
+      },
+      {
+        id: "traefik-proxy",
+        name: "Traefik Proxy",
+        description: "Cloud-native reverse proxy and load balancer with automatic service discovery and SSL",
+        url: "https://docs.itlusions.com/traefik/",
+        icon: "material/router-network",
+        category: "Infrastructure",
+        tags: ["proxy", "traefik", "loadbalancer", "ssl", "ingress"],
+        version: "v1.3.0",
+        repository: "ITlusions/ITL.Traefik",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 22,
+        response_time: 78
+      },
+      {
+        id: "istio-service-mesh",
+        name: "Istio Service Mesh",
+        description: "Service mesh platform providing security, traffic management, and observability for microservices",
+        url: "https://docs.itlusions.com/istio/",
+        icon: "material/hexagon-multiple",
+        category: "Infrastructure",
+        tags: ["istio", "service-mesh", "security", "traffic-management", "microservices"],
+        version: "v1.6.4",
+        repository: "ITlusions/ITL.Istio",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 35,
+        response_time: 145
+      },
+      {
+        id: "jupyterhub-platform",
+        name: "JupyterHub Platform",
+        description: "Multi-user Jupyter notebook platform with authentication, resource management, and collaboration",
+        url: "https://docs.itlusions.com/jupyterhub/",
+        icon: "material/notebook",
+        category: "Platform",
+        tags: ["jupyter", "notebooks", "data-science", "collaboration", "multi-user"],
+        version: "v1.4.2",
+        repository: "ITlusions/ITL.Jupyterhub",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 26,
+        response_time: 160
+      },
+      {
+        id: "geoserver-platform",
+        name: "GeoServer Platform",
+        description: "Geospatial data server with advanced mapping, HTTPS deployment, and secret management",
+        url: "https://docs.itlusions.com/geoserver/",
+        icon: "material/map",
+        category: "Platform",
+        tags: ["geoserver", "gis", "mapping", "geospatial", "data"],
+        version: "v1.2.1",
+        repository: "ITlusions/ITL.GeoServer",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 19,
+        response_time: 180
+      },
+      {
+        id: "resource-explorer",
+        name: "Kubernetes Resource Explorer",
+        description: "Advanced Kubernetes resource explorer with real-time monitoring and visualization dashboard",
+        url: "https://docs.itlusions.com/resource-explorer/",
+        icon: "material/kubernetes",
+        category: "Tools",
+        tags: ["kubernetes", "explorer", "monitoring", "dashboard", "resources"],
+        version: "v1.1.0",
+        repository: "ITlusions/ITL.K8s.ResourceExplorer",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 15,
+        response_time: 125
+      },
+      {
+        id: "keycloak-tenants",
+        name: "Keycloak Multi-Tenancy",
+        description: "Multi-tenant Keycloak setup with custom themes, certificate management, and tenant isolation",
+        url: "https://docs.itlusions.com/keycloak-tenants/",
+        icon: "material/account-multiple",
+        category: "Platform",
+        tags: ["keycloak", "multi-tenant", "themes", "identity", "isolation"],
+        version: "v1.3.5",
+        repository: "ITlusions/ITL.Keycloack.Tenants",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 24,
+        response_time: 105
+      },
+      {
+        id: "terranetes-platform",
+        name: "Terranetes Platform",
+        description: "Terraform automation platform with backup, monitoring, and infrastructure as code management",
+        url: "https://docs.itlusions.com/terranetes/",
+        icon: "material/terraform",
+        category: "Infrastructure",
+        tags: ["terraform", "iac", "automation", "backup", "infrastructure"],
+        version: "v1.0.8",
+        repository: "ITlusions/ITL.Terranetes",
+        healthy: true,
+        last_check: new Date().toISOString(),
+        page_count: 18,
+        response_time: 115
       }
     ];
 
-    // Try to fetch from API, fall back to mock data
+    // Try to fetch from API, fall back to manual entries
     let sites;
     try {
       const response = await fetch('/api/sites');
       if (response.ok) {
         const data = await response.json();
-        sites = data.sites || mockSites;
+        sites = data.sites || manualSites;
       } else {
-        sites = mockSites;
+        sites = manualSites;
       }
     } catch (error) {
-      console.log('API not available, using mock data');
-      sites = mockSites;
+      console.log('API not available, using manual registry entries');
+      sites = manualSites;
     }
 
     allSites = sites;

@@ -110,6 +110,10 @@ docker-compose.override.yml
 volumes/
 data/
 
+# Exception: Include API default configuration
+!api/data/
+!api/data/sites.json
+
 # =============================================================================
 # Kubernetes
 # =============================================================================

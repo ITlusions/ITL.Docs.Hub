@@ -87,26 +87,6 @@ securityContext:
   runAsNonRoot: true
   runAsUser: 1000
 
-# Ingress configuration
-ingress:
-  enabled: true
-  className: "traefik"
-  annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: "docs-hub-auth@kubernetescrd"
-  hosts:
-    - host: docs.itlusions.com
-      paths:
-        - path: /
-          pathType: Prefix
-          service: frontend
-        - path: /api
-          pathType: Prefix
-          service: api
-  tls:
-    - secretName: docs-tls-cert
-      hosts:
-        - docs.itlusions.com
-
 # Traefik IngressRoute (preferred over Ingress)
 ingressRoute:
   enabled: true

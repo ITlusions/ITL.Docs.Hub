@@ -6,6 +6,8 @@ metadata:
   namespace: {{ include "docs-hub.namespace" . }}
   labels:
     {{- include "docs-hub.labels" . | nindent 4 }}
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-issuer"
 spec:
   entryPoints:
     {{- toYaml .Values.ingressRoute.entryPoints | nindent 4 }}

@@ -427,14 +427,16 @@ jobs:
           echo "📋 Release build - Chart version: $CHART_VERSION, App version: $APP_VERSION"
         else
           # For regular builds, use branch name with commit SHA
-          CHART_VERSION="0.0.0-${{ github.ref_name }}-${{ github.sha }}"
+          # Sanitize ref_name by replacing / with - to comply with SemVer
+          SAFE_REF_NAME=$(echo "${{ github.ref_name }}" | sed 's|/|-|g')
+          CHART_VERSION="0.0.0-${SAFE_REF_NAME}-${{ github.sha }}"
           APP_VERSION="${{ github.sha }}"
           echo "🔧 Development build - Chart version: $CHART_VERSION, App version: $APP_VERSION"
         fi
         
         # Update Chart.yaml with the determined version (only chart version, not dependencies)
-        sed -i "s/^version: .*/version: $CHART_VERSION/" charts/docs-hub/Chart.yaml
-        sed -i "s/^appVersion: .*/appVersion: $APP_VERSION/" charts/docs-hub/Chart.yaml
+        sed -i "s|^version: .*|version: $CHART_VERSION|" charts/docs-hub/Chart.yaml
+        sed -i "s|^appVersion: .*|appVersion: $APP_VERSION|" charts/docs-hub/Chart.yaml
         
         # Update dependencies before packaging
         echo "🔄 Updating Helm dependencies..."

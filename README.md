@@ -312,19 +312,6 @@ docs-api:
 2. **Set strong admin password** in environment variables
 
 3. **Use HTTPS** in production with proper TLS certificates
-    - navigation.instant
-    - navigation.tabs
-    - search.highlight
-
-plugins:
-  - search
-  - mermaid2
-
-extra:
-  social:
-    - icon: fontawesome/brands/github
-      link: https://github.com/ITlusions
-```
 
 ## 🚢 Deployment
 

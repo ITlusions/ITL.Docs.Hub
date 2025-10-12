@@ -44,6 +44,13 @@ spec:
             - name: http
               containerPort: {{ .Values.frontend.service.targetPort }}
               protocol: TCP
+          {{- if .Values.frontend.env }}
+          env:
+            {{- range $key, $value := .Values.frontend.env }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end }}
+          {{- end }}
           livenessProbe:
             httpGet:
               path: {{ .Values.healthCheck.frontend.path }}
@@ -126,6 +133,8 @@ spec:
           env:
             - name: NODE_ENV
               value: {{ .Values.api.env.NODE_ENV }}
+            - name: TZ
+              value: {{ .Values.api.env.TZ | quote }}
             - name: PORT
               value: "{{ .Values.api.service.targetPort }}"
             - name: JWT_SECRET

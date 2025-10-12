@@ -1,8 +1,11 @@
 FROM node:20-alpine3.20
 
+# Set timezone to Amsterdam
+ENV TZ=Europe/Amsterdam
+
 # Update system packages and install security patches
 RUN apk update && apk upgrade && \
-    apk add --no-cache openssl=3.3.5-r0 && \
+    apk add --no-cache openssl=3.3.5-r0 tzdata && \
     rm -rf /var/cache/apk/*
 
 WORKDIR /app

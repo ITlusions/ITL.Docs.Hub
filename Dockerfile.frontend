@@ -1,6 +1,9 @@
 # Frontend Dockerfile for ITL Documentation Hub
 FROM nginx:1.29.2-alpine-slim
 
+# Set timezone to Amsterdam
+ENV TZ=Europe/Amsterdam
+
 # Update system packages and install security patches
 RUN apk update && apk upgrade && \
     apk add --no-cache \
@@ -9,6 +12,7 @@ RUN apk update && apk upgrade && \
     py3-pip \
     git \
     curl \
+    tzdata \
     && rm -rf /var/cache/apk/*
 
 # Set working directory for build

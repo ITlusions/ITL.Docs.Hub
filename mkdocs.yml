@@ -149,7 +149,7 @@ extra:
 
 # Extra JavaScript and CSS for Mermaid
 extra_javascript:
-  - https://unpkg.com/mermaid@10.6.1/dist/mermaid.min.js
+  - https://unpkg.com/mermaid@11.3.0/dist/mermaid.min.js
   - javascripts/mermaid.js
 
 extra_css:

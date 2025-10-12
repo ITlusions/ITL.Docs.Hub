@@ -26,7 +26,19 @@ const LOG_FORMAT = process.env.LOG_FORMAT || 'combined';
 function log(level, message, ...args) {
   if (!ENABLE_CONSOLE_LOGS) return;
   
-  const timestamp = new Date().toISOString();
+  // Use local timezone (Amsterdam) for timestamps
+  const now = new Date();
+  const timestamp = now.toLocaleString('en-CA', { 
+    timeZone: process.env.TZ || 'Europe/Amsterdam',
+    year: 'numeric',
+    month: '2-digit', 
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }) + '.' + now.getMilliseconds().toString().padStart(3, '0');
+  
   const logMessage = `[${timestamp}] [${level.toUpperCase()}] ${message}`;
   
   switch (level) {
@@ -56,7 +68,27 @@ app.use(express.json({ limit: '10mb' }));
 
 // HTTP request logging
 if (ENABLE_CONSOLE_LOGS) {
-  app.use(morgan(LOG_FORMAT));
+  // Create custom morgan token for Amsterdam timezone
+  morgan.token('amsterdam-date', () => {
+    const now = new Date();
+    return now.toLocaleString('en-CA', { 
+      timeZone: process.env.TZ || 'Europe/Amsterdam',
+      year: 'numeric',
+      month: '2-digit', 
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+  });
+
+  // Use custom format with Amsterdam timezone or fallback to LOG_FORMAT
+  const customFormat = LOG_FORMAT === 'combined' || LOG_FORMAT === 'common' 
+    ? ':remote-addr - :remote-user [:amsterdam-date] ":method :url HTTP/:http-version" :status :res[content-length] ":referrer" ":user-agent"'
+    : LOG_FORMAT;
+    
+  app.use(morgan(customFormat));
 }
 
 // Rate limiting

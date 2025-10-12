@@ -127,7 +127,7 @@ nav:
   - Getting Started: getting-started.md
   - API Documentation: api.md
   - Monitoring:
-      - Prometheus Metrics: metrics.md
+      - Prometheus Metrics: monitoring.md
 
 # Extra
 extra:

@@ -16,7 +16,17 @@ spec:
     {{- toYaml .Values.ingressRoute.entryPoints | nindent 4 }}
   routes:
     {{- if .Values.api.enabled }}
-    # API routes (must come first for PathPrefix matching)
+    # Metrics endpoint (must come first - most specific)
+    - match: Host(`{{ .Values.global.domain }}`) && Path(`/metrics`)
+      kind: Rule
+      services:
+        - name: {{ include "docs-hub.fullname" . }}-api
+          port: {{ .Values.api.service.port }}
+      middlewares:
+        {{- if .Values.middleware.securityHeaders.enabled }}
+        - name: {{ include "docs-hub.fullname" . }}-security-headers
+        {{- end }}
+    # API routes (must come before frontend - PathPrefix matching)
     - match: Host(`{{ .Values.global.domain }}`) && PathPrefix(`/api`)
       kind: Rule
       services:

@@ -72,6 +72,9 @@ plugins:
   - search:
       separator: '[\s\-,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
       lang: en
+  - mermaid2:
+      arguments:
+        theme: default
 
 # Extensions
 markdown_extensions:
@@ -149,7 +152,7 @@ extra:
 
 # Extra JavaScript and CSS for Mermaid
 extra_javascript:
-  - https://unpkg.com/mermaid@11.3.0/dist/mermaid.min.js
+  - javascripts/mermaid.min.js
   - javascripts/mermaid.js
 
 extra_css:

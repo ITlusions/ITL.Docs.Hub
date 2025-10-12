@@ -19,14 +19,13 @@ COPY . .
 # Copy default sites configuration
 COPY data/ ./data/
 
-# Ensure data directory and files have correct structure
-RUN mkdir -p data && \
-    touch data/sites.json && \
-    chown -R nodejs:nodejs data
-
-# Create non-root user
+# Create non-root user first
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nodejs -u 1001
+
+# Ensure data directory and files have correct structure
+RUN mkdir -p data && \
+    touch data/sites.json
 
 # Change ownership of app directory (including data)
 RUN chown -R nodejs:nodejs /app

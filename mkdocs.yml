@@ -77,10 +77,6 @@ plugins:
         theme: default
   - meta:
       meta_file: "**/.meta.yml"
-  - sitemap:
-      log_level: warning
-      pretty: true
-      use_directory_urls: true
 
 # Extensions
 markdown_extensions:

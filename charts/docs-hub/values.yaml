@@ -46,6 +46,7 @@ api:
     type: ClusterIP
     port: 3000
     targetPort: 3000
+    metricsPort: 3000
   
   env:
     NODE_ENV: production
@@ -228,13 +229,7 @@ serviceMonitor:
   namespace: ""
   labels: {}
   interval: 30s
-  endpoints:
-    - port: http
-      path: /
-      targetPort: 80
-    - port: api
-      path: /api/health
-      targetPort: 3000
+  scrapeTimeout: 10s
 
 # Health checks
 healthCheck:

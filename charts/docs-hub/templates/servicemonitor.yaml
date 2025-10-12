@@ -1,11 +1,12 @@
-{{- if .Values.serviceMonitor.enabled }}
+{{- if and .Values.serviceMonitor.enabled .Values.api.enabled }}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: {{ include "docs-hub.fullname" . }}
+  name: {{ include "docs-hub.fullname" . }}-api
   namespace: {{ .Values.serviceMonitor.namespace | default (include "docs-hub.namespace" .) }}
   labels:
     {{- include "docs-hub.labels" . | nindent 4 }}
+    app.kubernetes.io/component: api
     {{- with .Values.serviceMonitor.labels }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
@@ -13,11 +14,12 @@ spec:
   selector:
     matchLabels:
       {{- include "docs-hub.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: api
   endpoints:
-    {{- range .Values.serviceMonitor.endpoints }}
-    - port: {{ .port }}
-      path: {{ .path }}
-      targetPort: {{ .targetPort }}
-      interval: {{ $.Values.serviceMonitor.interval }}
-    {{- end }}
+    - port: metrics
+      path: /metrics
+      interval: {{ .Values.serviceMonitor.interval }}
+      {{- with .Values.serviceMonitor.scrapeTimeout }}
+      scrapeTimeout: {{ . }}
+      {{- end }}
 {{- end }}

@@ -490,12 +490,65 @@ Docker Compose includes automated health monitoring:
 
 ### Production Monitoring
 
+The application includes built-in Prometheus metrics support for comprehensive monitoring:
+
+#### Prometheus Metrics
+
+The API exposes metrics at `/metrics` endpoint for Prometheus scraping:
+
+```bash
+# Access metrics endpoint
+curl http://localhost:3000/metrics
+```
+
+**Available Metrics:**
+
+- **HTTP Metrics**:
+  - `http_requests_total` - Total number of HTTP requests by method, route, and status
+  - `http_request_duration_seconds` - Request duration histogram
+  
+- **Application Metrics**:
+  - `docs_hub_sites_total` - Total number of registered documentation sites
+  - `docs_hub_sites_healthy` - Number of healthy sites
+  - `docs_hub_sites_by_category{category}` - Sites count per category
+  - `docs_hub_site_pages_total` - Total documentation pages
+  - `docs_hub_health_check_duration_seconds` - Health check duration histogram
+  - `docs_hub_health_check_errors_total` - Health check errors counter
+  
+- **Node.js Metrics** (default):
+  - Process CPU usage, memory, event loop lag, etc.
+
+#### Integration with Prometheus
+
+The Helm chart includes a ServiceMonitor resource for automatic Prometheus discovery:
+
+```yaml
+# Enable Prometheus monitoring
+serviceMonitor:
+  enabled: true
+  interval: 30s
+  scrapeTimeout: 10s
+```
+
+For manual Prometheus configuration, add this scrape config:
+
+```yaml
+scrape_configs:
+  - job_name: 'docs-hub-api'
+    static_configs:
+      - targets: ['docs-hub-api:3000']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+```
+
+#### Additional Monitoring Tools
+
 For production deployments, consider integrating with:
 
-- **Prometheus + Grafana** for metrics collection
-- **ELK Stack** for log aggregation  
-- **Uptime monitoring** services (UptimeRobot, Pingdom)
-- **Alert manager** for incident notifications
+- **Grafana** - Visualize Prometheus metrics with dashboards
+- **ELK Stack** - Log aggregation and analysis
+- **Uptime monitoring** - External health monitoring (UptimeRobot, Pingdom)
+- **Alert Manager** - Incident notifications and alerting
 
 ## 🤝 Contributing
 

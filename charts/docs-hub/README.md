@@ -117,13 +117,57 @@ The chart includes environment-specific value files:
 
 ## Monitoring
 
-The chart includes ServiceMonitor resources for Prometheus monitoring when enabled:
+The chart includes built-in Prometheus metrics support for comprehensive monitoring.
+
+### ServiceMonitor for Prometheus
+
+The chart includes a ServiceMonitor resource that automatically configures Prometheus to scrape metrics from the API:
 
 ```yaml
-monitoring:
-  serviceMonitor:
-    enabled: true
-    interval: 30s
+serviceMonitor:
+  enabled: true
+  interval: 30s
+  scrapeTimeout: 10s
+  labels: {}
+  namespace: ""  # Leave empty to use the same namespace as the chart
+```
+
+### Available Metrics
+
+The API exposes Prometheus metrics at the `/metrics` endpoint:
+
+**HTTP Metrics:**
+- `http_requests_total` - Total HTTP requests by method, route, and status
+- `http_request_duration_seconds` - HTTP request duration histogram
+
+**Application Metrics:**
+- `docs_hub_sites_total` - Total number of registered documentation sites
+- `docs_hub_sites_healthy` - Number of healthy sites
+- `docs_hub_sites_by_category{category}` - Sites per category
+- `docs_hub_site_pages_total` - Total documentation pages
+- `docs_hub_health_check_duration_seconds` - Health check duration histogram
+- `docs_hub_health_check_errors_total` - Health check errors counter
+
+**Node.js Metrics:**
+- Process CPU, memory, event loop lag, and other runtime metrics
+
+### Grafana Dashboards
+
+You can create Grafana dashboards to visualize these metrics. Example queries:
+
+```promql
+# Total number of sites
+docs_hub_sites_total
+
+# Site health percentage
+(docs_hub_sites_healthy / docs_hub_sites_total) * 100
+
+# Request rate
+rate(http_requests_total[5m])
+
+# Average health check duration
+rate(docs_hub_health_check_duration_seconds_sum[5m]) / 
+rate(docs_hub_health_check_duration_seconds_count[5m])
 ```
 
 ## Persistence

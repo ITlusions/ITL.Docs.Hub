@@ -6,14 +6,19 @@
     "url": "https://docs.itlusions.com/",
     "icon": "material/book-open-page-variant",
     "category": "Platform",
-    "tags": ["documentation", "hub", "registry"],
+    "tags": [
+      "documentation",
+      "hub",
+      "registry"
+    ],
     "version": "v1.0.10",
     "repository": "ITlusions/ITL.Docs.Hub",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 12,
     "response_time": 85,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.097Z"
   },
   {
     "id": "kubernetes-platform",
@@ -22,14 +27,20 @@
     "url": "https://docs.itlusions.com/k8s/",
     "icon": "material/kubernetes",
     "category": "Infrastructure",
-    "tags": ["kubernetes", "containers", "orchestration", "cluster"],
+    "tags": [
+      "kubernetes",
+      "containers",
+      "orchestration",
+      "cluster"
+    ],
     "version": "v2.1.0",
     "repository": "ITlusions/ITL.K8s",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 45,
     "response_time": 120,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.101Z"
   },
   {
     "id": "identity-platform",
@@ -38,14 +49,22 @@
     "url": "https://docs.itlusions.com/identity/",
     "icon": "material/account-key",
     "category": "Platform",
-    "tags": ["identity", "auth", "keycloak", "oidc", "saml", "tenants"],
+    "tags": [
+      "identity",
+      "auth",
+      "keycloak",
+      "oidc",
+      "saml",
+      "tenants"
+    ],
     "version": "v1.5.2",
     "repository": "ITlusions/ITL.identity.platform",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 38,
     "response_time": 95,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.104Z"
   },
   {
     "id": "monitoring-stack",
@@ -54,14 +73,21 @@
     "url": "https://docs.itlusions.com/monitoring/",
     "icon": "material/chart-line",
     "category": "Infrastructure",
-    "tags": ["monitoring", "prometheus", "grafana", "alerting", "observability"],
+    "tags": [
+      "monitoring",
+      "prometheus",
+      "grafana",
+      "alerting",
+      "observability"
+    ],
     "version": "v2.0.3",
     "repository": "ITlusions/ITL.Prometheus",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 32,
     "response_time": 110,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.107Z"
   },
   {
     "id": "argocd-platform",
@@ -70,14 +96,21 @@
     "url": "https://docs.itlusions.com/argocd/",
     "icon": "material/git",
     "category": "Infrastructure",
-    "tags": ["gitops", "argocd", "deployment", "cd", "automation"],
+    "tags": [
+      "gitops",
+      "argocd",
+      "deployment",
+      "cd",
+      "automation"
+    ],
     "version": "v1.8.1",
     "repository": "ITlusions/ITL.ArgoCD",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 28,
     "response_time": 135,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.116Z"
   },
   {
     "id": "traefik-proxy",
@@ -86,14 +119,21 @@
     "url": "https://docs.itlusions.com/traefik/",
     "icon": "material/router-network",
     "category": "Infrastructure",
-    "tags": ["proxy", "traefik", "loadbalancer", "ssl", "ingress"],
+    "tags": [
+      "proxy",
+      "traefik",
+      "loadbalancer",
+      "ssl",
+      "ingress"
+    ],
     "version": "v1.3.0",
     "repository": "ITlusions/ITL.Traefik",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 22,
     "response_time": 78,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.127Z"
   },
   {
     "id": "istio-service-mesh",
@@ -102,14 +142,21 @@
     "url": "https://docs.itlusions.com/istio/",
     "icon": "material/hexagon-multiple",
     "category": "Infrastructure",
-    "tags": ["istio", "service-mesh", "security", "traffic-management", "microservices"],
+    "tags": [
+      "istio",
+      "service-mesh",
+      "security",
+      "traffic-management",
+      "microservices"
+    ],
     "version": "v1.6.4",
     "repository": "ITlusions/ITL.Istio",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 35,
     "response_time": 145,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.130Z"
   },
   {
     "id": "jupyterhub-platform",
@@ -118,14 +165,21 @@
     "url": "https://docs.itlusions.com/jupyterhub/",
     "icon": "material/notebook",
     "category": "Platform",
-    "tags": ["jupyter", "notebooks", "data-science", "collaboration", "multi-user"],
+    "tags": [
+      "jupyter",
+      "notebooks",
+      "data-science",
+      "collaboration",
+      "multi-user"
+    ],
     "version": "v1.4.2",
     "repository": "ITlusions/ITL.Jupyterhub",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 26,
     "response_time": 160,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.133Z"
   },
   {
     "id": "geoserver-platform",
@@ -134,14 +188,21 @@
     "url": "https://docs.itlusions.com/geoserver/",
     "icon": "material/map",
     "category": "Platform",
-    "tags": ["geoserver", "gis", "mapping", "geospatial", "data"],
+    "tags": [
+      "geoserver",
+      "gis",
+      "mapping",
+      "geospatial",
+      "data"
+    ],
     "version": "v1.2.1",
     "repository": "ITlusions/ITL.GeoServer",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 19,
     "response_time": 180,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.136Z"
   },
   {
     "id": "resource-explorer",
@@ -150,14 +211,21 @@
     "url": "https://docs.itlusions.com/resource-explorer/",
     "icon": "material/kubernetes",
     "category": "Tools",
-    "tags": ["kubernetes", "explorer", "monitoring", "dashboard", "resources"],
+    "tags": [
+      "kubernetes",
+      "explorer",
+      "monitoring",
+      "dashboard",
+      "resources"
+    ],
     "version": "v1.1.0",
     "repository": "ITlusions/ITL.K8s.ResourceExplorer",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 15,
     "response_time": 125,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.139Z"
   },
   {
     "id": "keycloak-tenants",
@@ -166,14 +234,21 @@
     "url": "https://docs.itlusions.com/keycloak-tenants/",
     "icon": "material/account-multiple",
     "category": "Platform",
-    "tags": ["keycloak", "multi-tenant", "themes", "identity", "isolation"],
+    "tags": [
+      "keycloak",
+      "multi-tenant",
+      "themes",
+      "identity",
+      "isolation"
+    ],
     "version": "v1.3.5",
     "repository": "ITlusions/ITL.Keycloack.Tenants",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 24,
     "response_time": 105,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.143Z"
   },
   {
     "id": "terranetes-platform",
@@ -182,13 +257,20 @@
     "url": "https://docs.itlusions.com/terranetes/",
     "icon": "material/terraform",
     "category": "Infrastructure",
-    "tags": ["terraform", "iac", "automation", "backup", "infrastructure"],
+    "tags": [
+      "terraform",
+      "iac",
+      "automation",
+      "backup",
+      "infrastructure"
+    ],
     "version": "v1.0.8",
     "repository": "ITlusions/ITL.Terranetes",
-    "healthy": true,
+    "healthy": false,
     "last_check": "2025-10-12T00:00:00.000Z",
     "page_count": 18,
     "response_time": 115,
-    "last_updated": "2025-10-12T00:00:00Z"
+    "last_updated": "2025-10-12T00:00:00Z",
+    "last_health_check": "2025-10-12T15:48:19.146Z"
   }
 ]

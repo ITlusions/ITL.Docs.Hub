@@ -9,6 +9,7 @@ const { v4: uuidv4 } = require('uuid');
 const fs = require('fs-extra');
 const axios = require('axios');
 const path = require('path');
+const promClient = require('prom-client');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -21,6 +22,68 @@ const DATA_FILE = process.env.NODE_ENV === 'test'
 const LOG_LEVEL = process.env.LOG_LEVEL || 'info';
 const ENABLE_CONSOLE_LOGS = process.env.ENABLE_CONSOLE_LOGS === 'true';
 const LOG_FORMAT = process.env.LOG_FORMAT || 'combined';
+
+// Prometheus metrics setup
+const register = new promClient.Registry();
+
+// Add default metrics (CPU, memory, etc.)
+promClient.collectDefaultMetrics({ register });
+
+// Custom metrics
+const httpRequestDuration = new promClient.Histogram({
+  name: 'http_request_duration_seconds',
+  help: 'Duration of HTTP requests in seconds',
+  labelNames: ['method', 'route', 'status_code'],
+  buckets: [0.1, 0.5, 1, 2, 5],
+  registers: [register]
+});
+
+const httpRequestsTotal = new promClient.Counter({
+  name: 'http_requests_total',
+  help: 'Total number of HTTP requests',
+  labelNames: ['method', 'route', 'status_code'],
+  registers: [register]
+});
+
+const sitesTotal = new promClient.Gauge({
+  name: 'docs_hub_sites_total',
+  help: 'Total number of registered documentation sites',
+  registers: [register]
+});
+
+const healthySites = new promClient.Gauge({
+  name: 'docs_hub_sites_healthy',
+  help: 'Number of healthy documentation sites',
+  registers: [register]
+});
+
+const sitesByCategoryGauge = new promClient.Gauge({
+  name: 'docs_hub_sites_by_category',
+  help: 'Number of sites per category',
+  labelNames: ['category'],
+  registers: [register]
+});
+
+const sitePagesTotal = new promClient.Gauge({
+  name: 'docs_hub_site_pages_total',
+  help: 'Total number of documentation pages across all sites',
+  registers: [register]
+});
+
+const siteHealthCheckDuration = new promClient.Histogram({
+  name: 'docs_hub_health_check_duration_seconds',
+  help: 'Duration of site health checks in seconds',
+  labelNames: ['site_id', 'site_name'],
+  buckets: [0.5, 1, 2, 5, 10],
+  registers: [register]
+});
+
+const siteHealthCheckErrors = new promClient.Counter({
+  name: 'docs_hub_health_check_errors_total',
+  help: 'Total number of health check errors',
+  labelNames: ['site_id', 'site_name'],
+  registers: [register]
+});
 
 // Enhanced logging function
 function log(level, message, ...args) {
@@ -66,6 +129,26 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
+// Prometheus metrics middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+  
+  res.on('finish', () => {
+    const duration = (Date.now() - start) / 1000;
+    const route = req.route ? req.route.path : req.path;
+    const labels = {
+      method: req.method,
+      route: route,
+      status_code: res.statusCode
+    };
+    
+    httpRequestDuration.observe(labels, duration);
+    httpRequestsTotal.inc(labels);
+  });
+  
+  next();
+});
+
 // HTTP request logging
 if (ENABLE_CONSOLE_LOGS) {
   // Create custom morgan token for Amsterdam timezone
@@ -96,7 +179,7 @@ const limiter = rateLimit({
   windowMs: 1 * 60 * 1000, // 1 minute
   max: 100, // limit each IP to 100 requests per windowMs
   message: 'Too many requests from this IP, please try again later.',
-  skip: (req) => req.path === '/api/health'
+  skip: (req) => req.path === '/api/health' || req.path === '/metrics'
 });
 app.use('/api/', limiter);
 
@@ -146,17 +229,49 @@ async function initializeDefaultSites() {
 // Load sites from JSON file
 async function loadSites() {
   try {
-    return await fs.readJson(DATA_FILE);
+    const sites = await fs.readJson(DATA_FILE);
+    updateSiteMetrics(sites);
+    return sites;
   } catch (error) {
     log('error', 'Error loading sites:', error);
     return [];
   }
 }
 
+// Update Prometheus metrics based on current sites
+function updateSiteMetrics(sites) {
+  // Update total sites
+  sitesTotal.set(sites.length);
+  
+  // Update healthy sites
+  const healthyCount = sites.filter(site => site.healthy).length;
+  healthySites.set(healthyCount);
+  
+  // Update sites by category
+  const categoryCounts = sites.reduce((acc, site) => {
+    const category = site.category || 'Other';
+    acc[category] = (acc[category] || 0) + 1;
+    return acc;
+  }, {});
+  
+  // Reset all category gauges
+  sitesByCategoryGauge.reset();
+  
+  // Set category counts
+  Object.entries(categoryCounts).forEach(([category, count]) => {
+    sitesByCategoryGauge.set({ category }, count);
+  });
+  
+  // Update total pages
+  const totalPages = sites.reduce((sum, site) => sum + (site.page_count || 0), 0);
+  sitePagesTotal.set(totalPages);
+}
+
 // Save sites to JSON file
 async function saveSites(sites) {
   try {
     await fs.writeJson(DATA_FILE, sites, { spaces: 2 });
+    updateSiteMetrics(sites);
   } catch (error) {
     log('error', 'Error saving sites:', error);
     throw error;
@@ -164,18 +279,24 @@ async function saveSites(sites) {
 }
 
 // Health check for a site
-async function checkSiteHealth(url) {
+async function checkSiteHealth(url, siteId = 'unknown', siteName = 'unknown') {
+  const start = Date.now();
   try {
     const response = await axios.get(url, { 
       timeout: 5000,
       validateStatus: (status) => status < 500 // Accept any status < 500 as healthy
     });
+    const duration = (Date.now() - start) / 1000;
+    siteHealthCheckDuration.observe({ site_id: siteId, site_name: siteName }, duration);
     return {
       healthy: true,
       status_code: response.status,
       response_time: Date.now()
     };
   } catch (error) {
+    const duration = (Date.now() - start) / 1000;
+    siteHealthCheckDuration.observe({ site_id: siteId, site_name: siteName }, duration);
+    siteHealthCheckErrors.inc({ site_id: siteId, site_name: siteName });
     return {
       healthy: false,
       error: error.message,
@@ -221,6 +342,17 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     version: '1.0.0'
   });
+});
+
+// Prometheus metrics endpoint
+app.get('/metrics', async (req, res) => {
+  try {
+    res.set('Content-Type', register.contentType);
+    res.end(await register.metrics());
+  } catch (error) {
+    log('error', 'Metrics error:', error);
+    res.status(500).end(error.message);
+  }
 });
 
 // Get all sites
@@ -296,7 +428,7 @@ app.post('/api/register', registerLimiter, authenticate, siteValidation, async (
     }
 
     // Check site health
-    const healthCheck = await checkSiteHealth(req.body.url);
+    const healthCheck = await checkSiteHealth(req.body.url, 'new-site', req.body.name);
     
     const newSite = {
       id: uuidv4(),
@@ -397,7 +529,7 @@ app.get('/api/sites/:id/health', async (req, res) => {
       return res.status(404).json({ error: 'Site not found' });
     }
 
-    const healthCheck = await checkSiteHealth(site.url);
+    const healthCheck = await checkSiteHealth(site.url, site.id, site.name);
     
     // Update site health in storage
     site.healthy = healthCheck.healthy;
@@ -439,7 +571,7 @@ async function runHealthChecks() {
     log('info', `Running health checks for ${sites.length} sites...`);
     
     for (const site of sites) {
-      const healthCheck = await checkSiteHealth(site.url);
+      const healthCheck = await checkSiteHealth(site.url, site.id, site.name);
       site.healthy = healthCheck.healthy;
       site.last_health_check = new Date().toISOString();
     }

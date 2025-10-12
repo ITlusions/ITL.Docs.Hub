@@ -18,7 +18,7 @@
     "page_count": 12,
     "response_time": 85,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.154Z"
+    "last_health_check": "2025-10-12T15:48:19.097Z"
   },
   {
     "id": "kubernetes-platform",
@@ -40,7 +40,7 @@
     "page_count": 45,
     "response_time": 120,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.158Z"
+    "last_health_check": "2025-10-12T15:48:19.101Z"
   },
   {
     "id": "identity-platform",
@@ -64,7 +64,7 @@
     "page_count": 38,
     "response_time": 95,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.162Z"
+    "last_health_check": "2025-10-12T15:48:19.104Z"
   },
   {
     "id": "monitoring-stack",
@@ -87,7 +87,7 @@
     "page_count": 32,
     "response_time": 110,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.164Z"
+    "last_health_check": "2025-10-12T15:48:19.107Z"
   },
   {
     "id": "argocd-platform",
@@ -110,7 +110,7 @@
     "page_count": 28,
     "response_time": 135,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.168Z"
+    "last_health_check": "2025-10-12T15:48:19.116Z"
   },
   {
     "id": "traefik-proxy",
@@ -133,7 +133,7 @@
     "page_count": 22,
     "response_time": 78,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.172Z"
+    "last_health_check": "2025-10-12T15:48:19.127Z"
   },
   {
     "id": "istio-service-mesh",
@@ -156,7 +156,7 @@
     "page_count": 35,
     "response_time": 145,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.180Z"
+    "last_health_check": "2025-10-12T15:48:19.130Z"
   },
   {
     "id": "jupyterhub-platform",
@@ -179,7 +179,7 @@
     "page_count": 26,
     "response_time": 160,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.198Z"
+    "last_health_check": "2025-10-12T15:48:19.133Z"
   },
   {
     "id": "geoserver-platform",
@@ -202,7 +202,7 @@
     "page_count": 19,
     "response_time": 180,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.206Z"
+    "last_health_check": "2025-10-12T15:48:19.136Z"
   },
   {
     "id": "resource-explorer",
@@ -225,7 +225,7 @@
     "page_count": 15,
     "response_time": 125,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.230Z"
+    "last_health_check": "2025-10-12T15:48:19.139Z"
   },
   {
     "id": "keycloak-tenants",
@@ -248,7 +248,7 @@
     "page_count": 24,
     "response_time": 105,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.235Z"
+    "last_health_check": "2025-10-12T15:48:19.143Z"
   },
   {
     "id": "terranetes-platform",
@@ -271,6 +271,6 @@
     "page_count": 18,
     "response_time": 115,
     "last_updated": "2025-10-12T00:00:00Z",
-    "last_health_check": "2025-10-12T15:45:48.260Z"
+    "last_health_check": "2025-10-12T15:48:19.146Z"
   }
 ]

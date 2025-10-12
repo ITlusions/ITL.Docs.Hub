@@ -1,0 +1,247 @@
+groups:
+  - name: docs-hub-api
+    interval: 30s
+    rules:
+      # High Error Rate Alert
+      - alert: DocsHubHighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{job="docs-hub-api",status_code=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{job="docs-hub-api"}[5m]))
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "High error rate in Documentation Hub API"
+          description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes"
+          runbook_url: "https://docs.itlusions.com/monitoring/#troubleshooting"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # High Response Time Alert
+      - alert: DocsHubHighLatency
+        expr: |
+          histogram_quantile(0.95,
+            rate(http_request_duration_seconds_bucket{job="docs-hub-api"}[5m])
+          ) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "High response time in Documentation Hub API"
+          description: "95th percentile latency is {{ $value }}s over the last 5 minutes"
+          runbook_url: "https://docs.itlusions.com/monitoring/#performance-issues"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # Critical High Response Time Alert
+      - alert: DocsHubCriticalLatency
+        expr: |
+          histogram_quantile(0.95,
+            rate(http_request_duration_seconds_bucket{job="docs-hub-api"}[5m])
+          ) > 2.0
+        for: 2m
+        labels:
+          severity: critical
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "Critical response time in Documentation Hub API"
+          description: "95th percentile latency is {{ $value }}s over the last 5 minutes"
+          runbook_url: "https://docs.itlusions.com/monitoring/#critical-performance"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # Site Health Issues Alert
+      - alert: DocsHubUnhealthySites
+        expr: |
+          (
+            docs_hub_sites_healthy{job="docs-hub-api"}
+            /
+            docs_hub_sites_total{job="docs-hub-api"}
+          ) < 0.8 and docs_hub_sites_total{job="docs-hub-api"} > 0
+        for: 5m
+        labels:
+          severity: critical
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "Documentation sites are unhealthy"
+          description: "Only {{ $value | humanizePercentage }} of sites are healthy ({{ query \"docs_hub_sites_healthy{job='docs-hub-api'}\" | first | value }}/{{ query \"docs_hub_sites_total{job='docs-hub-api'}\" | first | value }})"
+          runbook_url: "https://docs.itlusions.com/monitoring/#site-health"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # All Sites Down Alert
+      - alert: DocsHubAllSitesDown
+        expr: |
+          docs_hub_sites_healthy{job="docs-hub-api"} == 0 and docs_hub_sites_total{job="docs-hub-api"} > 0
+        for: 1m
+        labels:
+          severity: critical
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "All documentation sites are down"
+          description: "Zero healthy sites out of {{ query \"docs_hub_sites_total{job='docs-hub-api'}\" | first | value }} total sites"
+          runbook_url: "https://docs.itlusions.com/monitoring/#all-sites-down"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # High Memory Usage Alert
+      - alert: DocsHubHighMemoryUsage
+        expr: |
+          process_resident_memory_bytes{job="docs-hub-api"} > 500 * 1024 * 1024
+        for: 10m
+        labels:
+          severity: warning
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "High memory usage in Documentation Hub API"
+          description: "Memory usage is {{ $value | humanizeBytes }}"
+          runbook_url: "https://docs.itlusions.com/monitoring/#memory-usage"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # Critical Memory Usage Alert
+      - alert: DocsHubCriticalMemoryUsage
+        expr: |
+          process_resident_memory_bytes{job="docs-hub-api"} > 1 * 1024 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: critical
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "Critical memory usage in Documentation Hub API"
+          description: "Memory usage is {{ $value | humanizeBytes }}"
+          runbook_url: "https://docs.itlusions.com/monitoring/#critical-memory"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # High CPU Usage Alert
+      - alert: DocsHubHighCPUUsage
+        expr: |
+          rate(process_cpu_seconds_total{job="docs-hub-api"}[5m]) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "High CPU usage in Documentation Hub API"
+          description: "CPU usage is {{ $value }}% over the last 5 minutes"
+          runbook_url: "https://docs.itlusions.com/monitoring/#cpu-usage"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # API Service Down Alert
+      - alert: DocsHubAPIDown
+        expr: |
+          up{job="docs-hub-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "Documentation Hub API is down"
+          description: "The Documentation Hub API has been down for more than 1 minute"
+          runbook_url: "https://docs.itlusions.com/monitoring/#service-down"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # Health Check Failures Alert
+      - alert: DocsHubHealthCheckFailures
+        expr: |
+          rate(docs_hub_health_check_errors_total{job="docs-hub-api"}[5m]) > 0.1
+        for: 3m
+        labels:
+          severity: warning
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "High health check failure rate"
+          description: "Health check error rate is {{ $value }} errors/second over the last 5 minutes"
+          runbook_url: "https://docs.itlusions.com/monitoring/#health-checks"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # Slow Health Checks Alert
+      - alert: DocsHubSlowHealthChecks
+        expr: |
+          (
+            rate(docs_hub_health_check_duration_seconds_sum{job="docs-hub-api"}[5m])
+            /
+            rate(docs_hub_health_check_duration_seconds_count{job="docs-hub-api"}[5m])
+          ) > 5.0
+        for: 5m
+        labels:
+          severity: warning
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "Slow health checks in Documentation Hub"
+          description: "Average health check duration is {{ $value }}s over the last 5 minutes"
+          runbook_url: "https://docs.itlusions.com/monitoring/#slow-health-checks"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+      # No Traffic Alert (for business hours)
+      - alert: DocsHubNoTraffic
+        expr: |
+          sum(rate(http_requests_total{job="docs-hub-api"}[10m])) < 0.01
+        for: 15m
+        labels:
+          severity: warning
+          service: docs-hub-api
+          team: platform
+        annotations:
+          summary: "No traffic to Documentation Hub API"
+          description: "No HTTP requests received in the last 10 minutes"
+          runbook_url: "https://docs.itlusions.com/monitoring/#no-traffic"
+          dashboard_url: "https://grafana.itlusions.com/d/itl-docs-hub-api"
+
+  # Recording Rules for Performance Optimization
+  - name: docs-hub-api-recording
+    interval: 30s
+    rules:
+      # HTTP Request Rate Recording Rule
+      - record: docs_hub:http_request_rate
+        expr: sum(rate(http_requests_total{job="docs-hub-api"}[5m]))
+        labels:
+          job: docs-hub-api
+
+      # Error Rate Recording Rule
+      - record: docs_hub:error_rate
+        expr: |
+          sum(rate(http_requests_total{job="docs-hub-api",status_code=~"5.."}[5m]))
+          /
+          sum(rate(http_requests_total{job="docs-hub-api"}[5m]))
+        labels:
+          job: docs-hub-api
+
+      # Average Response Time Recording Rule
+      - record: docs_hub:response_time_avg
+        expr: |
+          rate(http_request_duration_seconds_sum{job="docs-hub-api"}[5m])
+          /
+          rate(http_request_duration_seconds_count{job="docs-hub-api"}[5m])
+        labels:
+          job: docs-hub-api
+
+      # 95th Percentile Response Time Recording Rule
+      - record: docs_hub:response_time_p95
+        expr: |
+          histogram_quantile(0.95,
+            rate(http_request_duration_seconds_bucket{job="docs-hub-api"}[5m])
+          )
+        labels:
+          job: docs-hub-api
+
+      # Site Health Percentage Recording Rule
+      - record: docs_hub:site_health_percentage
+        expr: |
+          (
+            docs_hub_sites_healthy{job="docs-hub-api"}
+            /
+            docs_hub_sites_total{job="docs-hub-api"}
+          ) * 100
+        labels:
+          job: docs-hub-api

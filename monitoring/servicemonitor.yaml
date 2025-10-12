@@ -1,0 +1,168 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: docs-hub-api-monitoring
+  namespace: itl-docs-hub
+  labels:
+    app.kubernetes.io/name: docs-hub
+    app.kubernetes.io/component: api
+    monitoring: enabled
+spec:
+  # Service selector
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: docs-hub
+      app.kubernetes.io/component: api
+  
+  # Endpoint configuration
+  endpoints:
+    - port: metrics  # Named port from service.yaml
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s
+      scheme: http
+      
+      # Additional metric labels
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: 'docs_hub_.*|http_.*|process_.*|nodejs_.*'
+          action: keep
+        
+        # Add custom labels
+        - targetLabel: service
+          replacement: docs-hub-api
+        - targetLabel: team
+          replacement: platform
+        - targetLabel: environment
+          replacement: production
+          
+      # Honor labels from the target
+      honorLabels: false
+      honorTimestamps: true
+      
+      # Relabeling configuration
+      relabelings:
+        # Add instance label based on pod name
+        - sourceLabels: [__meta_kubernetes_pod_name]
+          targetLabel: instance
+        
+        # Add namespace label
+        - sourceLabels: [__meta_kubernetes_namespace]
+          targetLabel: namespace
+          
+        # Add pod label
+        - sourceLabels: [__meta_kubernetes_pod_name]
+          targetLabel: pod
+          
+        # Add node label
+        - sourceLabels: [__meta_kubernetes_pod_node_name]
+          targetLabel: node
+
+  # Namespace selector
+  namespaceSelector:
+    matchNames:
+      - itl-docs-hub
+
+  # Job label for Prometheus
+  jobLabel: app.kubernetes.io/name
+  
+  # Additional metadata
+  targetLabels:
+    - app.kubernetes.io/version
+    - app.kubernetes.io/instance
+---
+# PrometheusRule for alerting (if using Prometheus Operator)
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: docs-hub-api-alerts
+  namespace: itl-docs-hub
+  labels:
+    app.kubernetes.io/name: docs-hub
+    app.kubernetes.io/component: monitoring
+    prometheus: kube-prometheus
+    role: alert-rules
+spec:
+  groups:
+    - name: docs-hub-api.rules
+      interval: 30s
+      rules:
+        # High Error Rate Alert
+        - alert: DocsHubHighErrorRate
+          expr: |
+            (
+              sum(rate(http_requests_total{job="docs-hub",status_code=~"5.."}[5m]))
+              /
+              sum(rate(http_requests_total{job="docs-hub"}[5m]))
+            ) > 0.05
+          for: 2m
+          labels:
+            severity: warning
+            service: docs-hub-api
+            team: platform
+          annotations:
+            summary: "High error rate in Documentation Hub API"
+            description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes"
+            runbook_url: "https://docs.itlusions.com/monitoring/#troubleshooting"
+
+        # High Response Time Alert
+        - alert: DocsHubHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              rate(http_request_duration_seconds_bucket{job="docs-hub"}[5m])
+            ) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+            service: docs-hub-api
+            team: platform
+          annotations:
+            summary: "High response time in Documentation Hub API"
+            description: "95th percentile latency is {{ $value }}s over the last 5 minutes"
+            runbook_url: "https://docs.itlusions.com/monitoring/#performance-issues"
+
+        # Site Health Issues Alert
+        - alert: DocsHubUnhealthySites
+          expr: |
+            (
+              docs_hub_sites_healthy{job="docs-hub"}
+              /
+              docs_hub_sites_total{job="docs-hub"}
+            ) < 0.8 and docs_hub_sites_total{job="docs-hub"} > 0
+          for: 5m
+          labels:
+            severity: critical
+            service: docs-hub-api
+            team: platform
+          annotations:
+            summary: "Documentation sites are unhealthy"
+            description: "Only {{ $value | humanizePercentage }} of sites are healthy"
+            runbook_url: "https://docs.itlusions.com/monitoring/#site-health"
+
+        # API Service Down Alert
+        - alert: DocsHubAPIDown
+          expr: |
+            up{job="docs-hub"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            service: docs-hub-api
+            team: platform
+          annotations:
+            summary: "Documentation Hub API is down"
+            description: "The Documentation Hub API has been down for more than 1 minute"
+            runbook_url: "https://docs.itlusions.com/monitoring/#service-down"
+
+        # High Memory Usage Alert
+        - alert: DocsHubHighMemoryUsage
+          expr: |
+            process_resident_memory_bytes{job="docs-hub"} > 500 * 1024 * 1024
+          for: 10m
+          labels:
+            severity: warning
+            service: docs-hub-api
+            team: platform
+          annotations:
+            summary: "High memory usage in Documentation Hub API"
+            description: "Memory usage is {{ $value | humanizeBytes }}"
+            runbook_url: "https://docs.itlusions.com/monitoring/#memory-usage"

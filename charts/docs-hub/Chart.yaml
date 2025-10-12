@@ -1,8 +1,8 @@
 apiVersion: v2
 name: docs-hub
 description: ITL Documentation Hub - Central registry for all ITL documentation sites
-version: 2.0.1
-appVersion: "2.0.1"
+version: 1.0.22
+appVersion: "1.0.22"
 type: application
 icon: https://raw.githubusercontent.com/ITlusions/ITL.Docs.Hub/main/docs/assets/logo.png
 

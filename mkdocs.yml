@@ -126,6 +126,8 @@ nav:
   - Documentation Registry: registry.md
   - Getting Started: getting-started.md
   - API Documentation: api.md
+  - Monitoring:
+      - Prometheus Metrics: metrics.md
 
 # Extra
 extra:

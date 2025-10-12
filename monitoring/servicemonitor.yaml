@@ -91,9 +91,9 @@ spec:
         - alert: DocsHubHighErrorRate
           expr: |
             (
-              sum(rate(http_requests_total{job="docs-hub",status_code=~"5.."}[5m]))
+              sum(rate(http_requests_total{job="kubernetes-service-endpoints",service="itl-docs-hub-api",status_code=~"5.."}[5m]))
               /
-              sum(rate(http_requests_total{job="docs-hub"}[5m]))
+              sum(rate(http_requests_total{job="kubernetes-service-endpoints",service="itl-docs-hub-api"}[5m]))
             ) > 0.05
           for: 2m
           labels:
@@ -109,7 +109,7 @@ spec:
         - alert: DocsHubHighLatency
           expr: |
             histogram_quantile(0.95,
-              rate(http_request_duration_seconds_bucket{job="docs-hub"}[5m])
+              rate(http_request_duration_seconds_bucket{job="kubernetes-service-endpoints",service="itl-docs-hub-api"}[5m])
             ) > 0.5
           for: 5m
           labels:
@@ -125,10 +125,10 @@ spec:
         - alert: DocsHubUnhealthySites
           expr: |
             (
-              docs_hub_sites_healthy{job="docs-hub"}
+              docs_hub_sites_healthy{job="kubernetes-service-endpoints",service="itl-docs-hub-api"}
               /
-              docs_hub_sites_total{job="docs-hub"}
-            ) < 0.8 and docs_hub_sites_total{job="docs-hub"} > 0
+              docs_hub_sites_total{job="kubernetes-service-endpoints",service="itl-docs-hub-api"}
+            ) < 0.8 and docs_hub_sites_total{job="kubernetes-service-endpoints",service="itl-docs-hub-api"} > 0
           for: 5m
           labels:
             severity: critical
@@ -142,7 +142,7 @@ spec:
         # API Service Down Alert
         - alert: DocsHubAPIDown
           expr: |
-            up{job="docs-hub"} == 0
+            up{job="kubernetes-service-endpoints",service="itl-docs-hub-api"} == 0
           for: 1m
           labels:
             severity: critical
@@ -156,7 +156,7 @@ spec:
         # High Memory Usage Alert
         - alert: DocsHubHighMemoryUsage
           expr: |
-            process_resident_memory_bytes{job="docs-hub"} > 500 * 1024 * 1024
+            process_resident_memory_bytes{job="kubernetes-service-endpoints",service="itl-docs-hub-api"} > 500 * 1024 * 1024
           for: 10m
           labels:
             severity: warning

@@ -1,3 +1,8 @@
+---
+title: ITL Documentation Hub
+description: Central documentation hub for ITlusions technical platforms - discover and explore comprehensive guides, API references, and technical documentation across all services
+---
+
 # ITL Documentation Hub
 
 Welcome to the central documentation hub for all ITlusions technical platforms and services. This hub automatically discovers and aggregates documentation from our distributed MkDocs sites.

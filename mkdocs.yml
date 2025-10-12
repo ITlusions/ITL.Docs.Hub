@@ -75,6 +75,12 @@ plugins:
   - mermaid2:
       arguments:
         theme: default
+  - meta:
+      meta_file: "**/.meta.yml"
+  - sitemap:
+      log_level: warning
+      pretty: true
+      use_directory_urls: true
 
 # Extensions
 markdown_extensions:
@@ -147,6 +153,30 @@ extra:
     language: 'en'
   # Generator disabled to keep footer clean
   generator: false
+  # SEO and meta tags
+  meta:
+    - name: description
+      content: "Central hub for all ITlusions technical documentation, infrastructure guides, and platform services. Comprehensive documentation for Kubernetes, monitoring, identity management, and more."
+    - name: keywords
+      content: "ITlusions, documentation, kubernetes, monitoring, prometheus, grafana, identity, keycloak, argocd, gitops, infrastructure, platform, technical guides"
+    - name: author
+      content: "ITlusions"
+    - property: og:title
+      content: "ITL Documentation Hub"
+    - property: og:description
+      content: "Central hub for all ITlusions technical documentation and architecture guides"
+    - property: og:type
+      content: "website"
+    - property: og:url
+      content: "https://docs.itlusions.com/"
+    - property: og:image
+      content: "https://docs.itlusions.com/assets/images/itl-docs-hub.png"
+    - name: twitter:card
+      content: "summary_large_image"
+    - name: twitter:title
+      content: "ITL Documentation Hub"
+    - name: twitter:description
+      content: "Central hub for all ITlusions technical documentation and architecture guides"
   # Analytics (optional - uncomment if needed)
   # analytics:
   #   provider: google

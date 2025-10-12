@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
 const jwt = require('jsonwebtoken');
@@ -16,10 +17,47 @@ const DATA_FILE = process.env.NODE_ENV === 'test'
   ? path.join(__dirname, 'data', 'test-sites.json')
   : path.join(__dirname, 'data', 'sites.json');
 
+// Logging configuration
+const LOG_LEVEL = process.env.LOG_LEVEL || 'info';
+const ENABLE_CONSOLE_LOGS = process.env.ENABLE_CONSOLE_LOGS === 'true';
+const LOG_FORMAT = process.env.LOG_FORMAT || 'combined';
+
+// Enhanced logging function
+function log(level, message, ...args) {
+  if (!ENABLE_CONSOLE_LOGS) return;
+  
+  const timestamp = new Date().toISOString();
+  const logMessage = `[${timestamp}] [${level.toUpperCase()}] ${message}`;
+  
+  switch (level) {
+    case 'error':
+      console.error(logMessage, ...args);
+      break;
+    case 'warn':
+      console.warn(logMessage, ...args);
+      break;
+    case 'info':
+      console.info(logMessage, ...args);
+      break;
+    case 'debug':
+      if (LOG_LEVEL === 'debug') {
+        console.debug(logMessage, ...args);
+      }
+      break;
+    default:
+      console.log(logMessage, ...args);
+  }
+}
+
 // Middleware
 app.use(helmet());
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
+
+// HTTP request logging
+if (ENABLE_CONSOLE_LOGS) {
+  app.use(morgan(LOG_FORMAT));
+}
 
 // Rate limiting
 const limiter = rateLimit({
@@ -60,14 +98,14 @@ async function initializeDefaultSites() {
     if (await fs.pathExists(defaultSitesPath)) {
       const defaultSites = await fs.readJson(defaultSitesPath);
       await fs.writeJson(DATA_FILE, defaultSites, { spaces: 2 });
-      console.log('Initialized sites.json with default ITL platform configuration from repo');
+      log('info', 'Initialized sites.json with default ITL platform configuration from repo');
     } else {
       // Fallback to empty array if default file doesn't exist
       await fs.writeJson(DATA_FILE, []);
-      console.log('Initialized sites.json with empty array (no default configuration found)');
+      log('warn', 'Initialized sites.json with empty array (no default configuration found)');
     }
   } catch (error) {
-    console.error('Error initializing default sites:', error);
+    log('error', 'Error initializing default sites:', error);
     // Fallback to empty array on error
     await fs.writeJson(DATA_FILE, []);
   }
@@ -78,7 +116,7 @@ async function loadSites() {
   try {
     return await fs.readJson(DATA_FILE);
   } catch (error) {
-    console.error('Error loading sites:', error);
+    log('error', 'Error loading sites:', error);
     return [];
   }
 }
@@ -88,7 +126,7 @@ async function saveSites(sites) {
   try {
     await fs.writeJson(DATA_FILE, sites, { spaces: 2 });
   } catch (error) {
-    console.error('Error saving sites:', error);
+    log('error', 'Error saving sites:', error);
     throw error;
   }
 }
@@ -188,7 +226,7 @@ app.get('/api/stats', async (req, res) => {
     
     res.json(stats);
   } catch (error) {
-    console.error('Stats error:', error);
+    log('error', 'Stats error:', error);
     res.status(500).json({ error: 'Failed to load statistics' });
   }
 });
@@ -252,7 +290,7 @@ app.post('/api/register', registerLimiter, authenticate, siteValidation, async (
       site: newSite
     });
   } catch (error) {
-    console.error('Registration error:', error);
+    log('error', 'Registration error:', error);
     res.status(500).json({ error: 'Failed to register site' });
   }
 });
@@ -366,7 +404,7 @@ app.post('/api/auth/token', async (req, res) => {
 async function runHealthChecks() {
   try {
     const sites = await loadSites();
-    console.log(`Running health checks for ${sites.length} sites...`);
+    log('info', `Running health checks for ${sites.length} sites...`);
     
     for (const site of sites) {
       const healthCheck = await checkSiteHealth(site.url);
@@ -375,9 +413,9 @@ async function runHealthChecks() {
     }
     
     await saveSites(sites);
-    console.log('Health checks completed');
+    log('info', 'Health checks completed');
   } catch (error) {
-    console.error('Health check error:', error);
+    log('error', 'Health check error:', error);
   }
 }
 
@@ -386,9 +424,10 @@ async function startServer() {
   await ensureDataDir();
   
   app.listen(PORT, () => {
-    console.log(`ITL Docs Hub API server running on port ${PORT}`);
-    console.log(`Health endpoint: http://localhost:${PORT}/api/health`);
-    console.log(`Sites endpoint: http://localhost:${PORT}/api/sites`);
+    log('info', `ITL Docs Hub API server running on port ${PORT}`);
+    log('info', `Health endpoint: http://localhost:${PORT}/api/health`);
+    log('info', `Sites endpoint: http://localhost:${PORT}/api/sites`);
+    log('info', `Logging enabled: ${ENABLE_CONSOLE_LOGS}, Level: ${LOG_LEVEL}, Format: ${LOG_FORMAT}`);
   });
   
   // Run health checks every 5 minutes
@@ -400,7 +439,7 @@ async function startServer() {
 
 // Start server only if this file is run directly (not required for testing)
 if (require.main === module) {
-  startServer().catch(console.error);
+  startServer().catch((error) => log('error', 'Server startup error:', error));
 }
 
 module.exports = app;

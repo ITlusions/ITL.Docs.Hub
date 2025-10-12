@@ -53,6 +53,10 @@ api:
     RATE_LIMIT_WINDOW_MS: "60000"      # 1 minute window (60,000ms)
     RATE_LIMIT_MAX_REQUESTS: "1000"    # Max 1000 requests per window
     RATE_LIMIT_SKIP_HEALTH_CHECK: "true"  # Skip rate limiting for health checks
+    # Logging configuration
+    LOG_LEVEL: "info"                   # Log level (error, warn, info, debug)
+    ENABLE_CONSOLE_LOGS: "true"         # Enable console logging
+    LOG_FORMAT: "combined"              # Log format (combined, json, simple)
   
   resources:
     limits:

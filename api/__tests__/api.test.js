@@ -245,4 +245,51 @@ describe('ITL Docs Hub API', () => {
         .expect(400);
     });
   });
+
+  describe('Prometheus Metrics', () => {
+    test('GET /metrics should return Prometheus metrics', async () => {
+      const response = await request(app)
+        .get('/metrics')
+        .expect(200);
+
+      expect(response.headers['content-type']).toContain('text/plain');
+      expect(response.text).toContain('# HELP');
+      expect(response.text).toContain('# TYPE');
+    });
+
+    test('Metrics should include custom application metrics', async () => {
+      const response = await request(app)
+        .get('/metrics')
+        .expect(200);
+
+      // Check for custom metrics
+      expect(response.text).toContain('docs_hub_sites_total');
+      expect(response.text).toContain('docs_hub_sites_healthy');
+      expect(response.text).toContain('docs_hub_sites_by_category');
+      expect(response.text).toContain('http_requests_total');
+      expect(response.text).toContain('http_request_duration_seconds');
+    });
+
+    test('Metrics should include default Node.js metrics', async () => {
+      const response = await request(app)
+        .get('/metrics')
+        .expect(200);
+
+      // Check for default metrics
+      expect(response.text).toContain('process_cpu_user_seconds_total');
+      expect(response.text).toContain('nodejs_version_info');
+    });
+
+    test('Metrics endpoint should not be rate limited', async () => {
+      // Make many requests to metrics endpoint
+      const promises = Array(10).fill().map(() =>
+        request(app).get('/metrics')
+      );
+
+      const responses = await Promise.all(promises);
+      responses.forEach(response => {
+        expect(response.status).toBe(200);
+      });
+    });
+  });
 });

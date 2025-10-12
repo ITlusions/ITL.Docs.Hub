@@ -157,6 +157,8 @@ extra:
       content: "ITlusions, documentation, kubernetes, monitoring, prometheus, grafana, identity, keycloak, argocd, gitops, infrastructure, platform, technical guides"
     - name: author
       content: "ITlusions"
+    - name: google-site-verification
+      content: "qCK4vurZ6VLejStmq7YG38hzf_hr-yREmExa-n2aXV8"
     - property: og:title
       content: "ITL Documentation Hub"
     - property: og:description

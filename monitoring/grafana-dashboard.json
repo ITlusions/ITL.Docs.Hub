@@ -116,7 +116,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "sum by (status_code) (rate(http_requests_total{job=\"docs-hub-api\"}[5m]) * 300)",
+          "expr": "sum by (status_code) (rate(http_requests_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]) * 300)",
           "legendFormat": "{{status_code}}",
           "range": true,
           "refId": "A"
@@ -184,7 +184,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "docs_hub_sites_total{job=\"docs-hub-api\"}",
+          "expr": "docs_hub_sites_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}",
           "legendFormat": "Total Sites",
           "range": true,
           "refId": "A"
@@ -195,7 +195,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "docs_hub_sites_healthy{job=\"docs-hub-api\"}",
+          "expr": "docs_hub_sites_healthy{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}",
           "legendFormat": "Healthy Sites",
           "range": true,
           "refId": "B"
@@ -289,7 +289,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "sum by (method) (rate(http_requests_total{job=\"docs-hub-api\"}[5m]))",
+          "expr": "sum by (method) (rate(http_requests_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]))",
           "legendFormat": "{{method}}",
           "range": true,
           "refId": "A"
@@ -383,7 +383,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(http_request_duration_seconds_sum{job=\"docs-hub-api\"}[5m]) / rate(http_request_duration_seconds_count{job=\"docs-hub-api\"}[5m])",
+          "expr": "rate(http_request_duration_seconds_sum{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]) / rate(http_request_duration_seconds_count{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m])",
           "legendFormat": "Average Response Time",
           "range": true,
           "refId": "A"
@@ -477,7 +477,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job=\"docs-hub-api\"}[5m]))",
+          "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]))",
           "legendFormat": "50th percentile",
           "range": true,
           "refId": "A"
@@ -488,7 +488,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=\"docs-hub-api\"}[5m]))",
+          "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]))",
           "legendFormat": "95th percentile",
           "range": true,
           "refId": "B"
@@ -499,7 +499,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job=\"docs-hub-api\"}[5m]))",
+          "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]))",
           "legendFormat": "99th percentile",
           "range": true,
           "refId": "C"
@@ -513,20 +513,30 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Number of documentation sites by category",
+      "description": "Total documentation pages across all sites",
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "vis": false
-            }
+            "mode": "thresholds"
           },
           "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 100
+              },
+              {
+                "color": "red",
+                "value": 1000
+              }
+            ]
+          },
           "unit": "short"
         },
         "overrides": []
@@ -539,12 +549,10 @@
       },
       "id": 6,
       "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "pieType": "pie",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
         "reduceOptions": {
           "calcs": [
             "lastNotNull"
@@ -552,11 +560,10 @@
           "fields": "",
           "values": false
         },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
+        "text": {},
+        "textMode": "auto"
       },
+      "pluginVersion": "10.0.0",
       "targets": [
         {
           "datasource": {
@@ -564,21 +571,21 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "docs_hub_sites_by_category{job=\"docs-hub-api\"}",
-          "legendFormat": "{{category}}",
+          "expr": "docs_hub_site_pages_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}",
+          "legendFormat": "Total Pages",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Sites by Category",
-      "type": "piechart"
+      "title": "Documentation Pages",
+      "type": "stat"
     },
     {
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Health check performance and errors",
+      "description": "HTTP request rate by route and error rate",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -628,7 +635,7 @@
               }
             ]
           },
-          "unit": "s"
+          "unit": "reqps"
         },
         "overrides": []
       },
@@ -658,8 +665,8 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(docs_hub_health_check_duration_seconds_sum{job=\"docs-hub-api\"}[5m]) / rate(docs_hub_health_check_duration_seconds_count{job=\"docs-hub-api\"}[5m])",
-          "legendFormat": "Avg Health Check Duration",
+          "expr": "sum(rate(http_requests_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m])) by (route)",
+          "legendFormat": "{{route}}",
           "range": true,
           "refId": "A"
         },
@@ -669,13 +676,13 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(docs_hub_health_check_errors_total{job=\"docs-hub-api\"}[5m])",
-          "legendFormat": "Health Check Error Rate",
+          "expr": "sum(rate(http_requests_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\",status_code!=\"200\"}[5m]))",
+          "legendFormat": "Error Rate",
           "range": true,
           "refId": "B"
         }
       ],
-      "title": "Health Check Performance",
+      "title": "Request Patterns",
       "type": "timeseries"
     },
     {
@@ -763,7 +770,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "process_resident_memory_bytes{job=\"docs-hub-api\"}",
+          "expr": "process_resident_memory_bytes{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}",
           "legendFormat": "Resident Memory",
           "range": true,
           "refId": "A"
@@ -774,7 +781,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "nodejs_heap_size_used_bytes{job=\"docs-hub-api\"}",
+          "expr": "nodejs_heap_size_used_bytes{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}",
           "legendFormat": "Heap Used",
           "range": true,
           "refId": "B"
@@ -785,7 +792,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "nodejs_heap_size_total_bytes{job=\"docs-hub-api\"}",
+          "expr": "nodejs_heap_size_total_bytes{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}",
           "legendFormat": "Heap Total",
           "range": true,
           "refId": "C"
@@ -810,6 +817,7 @@
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
+            "axisSoftMax": 5,
             "barAlignment": 0,
             "drawStyle": "line",
             "fillOpacity": 10,
@@ -879,7 +887,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(process_cpu_user_seconds_total{job=\"docs-hub-api\"}[5m]) * 100",
+          "expr": "rate(process_cpu_user_seconds_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]) * 100",
           "legendFormat": "User CPU %",
           "range": true,
           "refId": "A"
@@ -890,10 +898,21 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "rate(process_cpu_system_seconds_total{job=\"docs-hub-api\"}[5m]) * 100",
+          "expr": "rate(process_cpu_system_seconds_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]) * 100",
           "legendFormat": "System CPU %",
           "range": true,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "(rate(process_cpu_user_seconds_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m]) + rate(process_cpu_system_seconds_total{job=\"kubernetes-service-endpoints\",service=\"itl-docs-hub-api\"}[5m])) * 100",
+          "legendFormat": "Total CPU %",
+          "range": true,
+          "refId": "C"
         }
       ],
       "title": "CPU Usage",

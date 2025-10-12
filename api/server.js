@@ -41,6 +41,34 @@ const registerLimiter = rateLimit({
 async function ensureDataDir() {
   await fs.ensureDir(path.dirname(DATA_FILE));
   if (!await fs.pathExists(DATA_FILE)) {
+    // Initialize with default sites configuration
+    await initializeDefaultSites();
+  } else {
+    // Check if file exists but is empty, and populate with defaults
+    const sites = await loadSites();
+    if (!sites || sites.length === 0) {
+      await initializeDefaultSites();
+    }
+  }
+}
+
+// Initialize with default ITL platform sites from the repo
+async function initializeDefaultSites() {
+  try {
+    // Read the default sites configuration from the repo
+    const defaultSitesPath = path.join(__dirname, 'data', 'sites.json');
+    if (await fs.pathExists(defaultSitesPath)) {
+      const defaultSites = await fs.readJson(defaultSitesPath);
+      await fs.writeJson(DATA_FILE, defaultSites, { spaces: 2 });
+      console.log('Initialized sites.json with default ITL platform configuration from repo');
+    } else {
+      // Fallback to empty array if default file doesn't exist
+      await fs.writeJson(DATA_FILE, []);
+      console.log('Initialized sites.json with empty array (no default configuration found)');
+    }
+  } catch (error) {
+    console.error('Error initializing default sites:', error);
+    // Fallback to empty array on error
     await fs.writeJson(DATA_FILE, []);
   }
 }

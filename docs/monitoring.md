@@ -325,6 +325,140 @@ If you notice performance issues:
 
 3. Review and optimize label usage in the application
 
+## Grafana Dashboards
+
+The ITL Documentation Hub includes pre-built Grafana dashboards for comprehensive monitoring and visualization of all metrics described above.
+
+### Main Dashboard: ITL Documentation Hub - API Monitoring
+
+**Dashboard URL:** [ITL Documentation Hub - API Monitoring](https://grafana.dev.itlusions.nl/d/itl-docs-hub-api/itl-documentation-hub-api-monitoring)
+
+#### Overview Section
+
+![ITL Documentation Hub Dashboard Overview](assets/images/itl-docs-hub-grafana-dashboard.png)
+
+**Key Monitoring Panels:**
+
+1. **HTTP Status Codes (5m rate)** - Visual pie chart showing distribution of HTTP response codes
+   - Tracks 200 (success), 304 (not modified), and error responses
+   - Uses `rate(http_requests_total[5m])` with status code grouping
+
+2. **Documentation Sites** - Site registry health overview
+   - **Total Sites**: Count of registered documentation sites
+   - **Healthy Sites**: Sites passing health checks
+   - Uses `docs_hub_sites_total` and `docs_hub_sites_healthy` metrics
+
+3. **HTTP Request Rate by Method** - Request volume analysis
+   - Breakdown by GET, POST, PUT, DELETE methods
+   - Uses `rate(http_requests_total[5m])` grouped by method
+
+4. **Response Time Percentiles** - Latency performance tracking
+   - Displays 50th, 95th, and 99th percentile response times
+   - Uses `http_request_duration_seconds` histogram buckets
+
+#### Performance Monitoring Section
+
+![ITL Documentation Hub Performance Metrics](assets/images/itl-docs-hub-grafana-performance-metrics.png)
+
+**Resource Monitoring Panels:**
+
+5. **Average Response Time** - Trend analysis of API response times
+   - Multiple time series for different endpoints
+   - Calculated using `rate(http_request_duration_seconds_sum[5m]) / rate(http_request_duration_seconds_count[5m])`
+
+6. **Documentation Pages** - Content metrics
+   - Total documentation pages across all registered sites
+   - Uses `docs_hub_site_pages_total` metric
+
+7. **Request Patterns** - Endpoint usage analysis
+   - Traffic distribution across key endpoints:
+     - `/api/health` - Health check requests
+     - `/api/sites` - Site management requests  
+     - `/metrics` - Prometheus scraping requests
+   - Error rate tracking for troubleshooting
+
+8. **Memory Usage** - Node.js application memory monitoring
+   - **Resident Memory**: Physical memory used by the process
+   - **Heap Used**: JavaScript heap memory usage
+   - **Heap Total**: Total allocated heap memory
+   - Uses `process_resident_memory_bytes` and heap metrics
+
+9. **CPU Usage** - System resource utilization
+   - **User CPU %**: CPU time spent in user space
+   - **System CPU %**: CPU time spent in kernel space  
+   - **Total CPU %**: Combined CPU utilization
+   - Uses `rate(process_cpu_user_seconds_total[5m])` and `rate(process_cpu_system_seconds_total[5m])`
+
+### Dashboard Configuration
+
+**Access Information:**
+- **URL**: https://grafana.dev.itlusions.nl/d/itl-docs-hub-api/itl-documentation-hub-api-monitoring
+- **Data Source**: ITL Prometheus (`itl-prometheus`)
+- **Refresh Rate**: 30 seconds
+- **Default Time Range**: Last 1 hour
+- **Time Zone**: Europe/Amsterdam (CEST)
+- **Tags**: `api`, `docs-hub`, `itlusions`, `monitoring`
+
+**Dashboard Features:**
+- **Interactive Navigation**: Direct links to Documentation Hub, Metrics Endpoint, and Monitoring Guide
+- **Real-time Updates**: 30-second auto-refresh for live monitoring
+- **Responsive Design**: Optimized for desktop and mobile viewing
+- **Time Range Controls**: Configurable time windows with quick selectors
+- **Drill-down Capabilities**: Click on metrics for detailed analysis
+
+### PromQL Queries Used
+
+The dashboard uses the following key PromQL queries:
+
+**HTTP Request Rate:**
+```promql
+sum(rate(http_requests_total[5m])) by (method)
+```
+
+**Error Rate:**
+```promql
+sum(rate(http_requests_total{status_code=~"4..|5.."}[5m])) / 
+sum(rate(http_requests_total[5m])) * 100
+```
+
+**Response Time 95th Percentile:**
+```promql
+histogram_quantile(0.95, 
+  rate(http_request_duration_seconds_bucket[5m])
+)
+```
+
+**Memory Usage:**
+```promql
+process_resident_memory_bytes / 1024 / 1024
+```
+
+**CPU Usage Percentage:**
+```promql
+rate(process_cpu_user_seconds_total[5m]) * 100
+```
+
+### Setting Up Additional Dashboards
+
+To create custom dashboards or modify existing ones:
+
+1. **Access Grafana**: Navigate to the Grafana instance
+2. **Import Dashboard**: Use the dashboard JSON from the repository
+3. **Configure Data Source**: Point to your Prometheus instance
+4. **Customize Panels**: Modify queries and visualizations as needed
+
+### Alerting Rules
+
+Consider setting up Grafana alerts for:
+
+- **High Error Rate**: `> 5%` error responses
+- **High Response Time**: `> 1000ms` 95th percentile
+- **Memory Usage**: `> 512MB` resident memory
+- **CPU Usage**: `> 80%` sustained CPU usage
+- **Site Health**: Any site failing health checks
+
+For alert configuration examples, see the [Alerting Guide](alerting.md).
+
 ## References
 
 - [Prometheus Documentation](https://prometheus.io/docs/)

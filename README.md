@@ -550,6 +550,51 @@ For production deployments, consider integrating with:
 - **Uptime monitoring** - External health monitoring (UptimeRobot, Pingdom)
 - **Alert Manager** - Incident notifications and alerting
 
+### Grafana Dashboards
+
+The ITL Documentation Hub includes comprehensive Grafana dashboards for monitoring API performance, health metrics, and system resources.
+
+#### Dashboard: ITL Documentation Hub - API Monitoring
+
+**Overview Dashboard** - Complete monitoring view of the documentation hub:
+
+![ITL Documentation Hub Dashboard](docs/assets/images/itl-docs-hub-grafana-dashboard.png)
+
+The dashboard provides monitoring for:
+
+- **HTTP Status Codes** - Track 200, 304, and error responses with 5-minute rate monitoring
+- **Documentation Sites** - Monitor total and healthy registered sites
+- **HTTP Request Rate** - Request volume by HTTP method (GET, POST, PUT, DELETE)
+- **Response Time Metrics** - Average response times with multiple percentile tracking
+- **Request Patterns** - Traffic analysis for key endpoints like `/api/health`, `/api/sites`, `/metrics`
+
+**Performance Metrics** - System resource monitoring:
+
+![ITL Documentation Hub Performance Metrics](docs/assets/images/itl-docs-hub-grafana-performance-metrics.png)
+
+Resource monitoring includes:
+
+- **Memory Usage** - Resident memory, heap used, and heap total tracking
+- **CPU Usage** - User CPU %, System CPU %, and Total CPU % monitoring
+- **Response Time Percentiles** - 50th, 95th, and 99th percentile response time analysis
+
+#### Dashboard Features
+
+- **Real-time Updates** - 30-second refresh interval for live monitoring
+- **Time Range Controls** - Configurable time windows (1 hour default)
+- **Interactive Navigation** - Direct links to Documentation Hub, Metrics Endpoint, and Monitoring Guide
+- **Data Source Integration** - Connected to ITL Prometheus instance
+- **Performance Baselines** - Historical trend analysis for capacity planning
+
+#### Access Information
+
+- **Dashboard URL**: https://grafana.dev.itlusions.nl/d/itl-docs-hub-api/itl-documentation-hub-api-monitoring
+- **Tags**: `api`, `docs-hub`, `itlusions`, `monitoring`
+- **Refresh Rate**: 30 seconds
+- **Time Zone**: Europe/Amsterdam (CEST)
+
+For additional monitoring setup and configuration, see the [Monitoring Guide](docs/monitoring.md).
+
 ## 🤝 Contributing
 
 We welcome contributions! Here's how to get started:

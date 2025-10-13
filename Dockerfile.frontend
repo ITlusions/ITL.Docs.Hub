@@ -25,6 +25,7 @@ RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt
 # Copy MkDocs configuration and docs
 COPY mkdocs.yml .
 COPY docs/ docs/
+COPY overrides/ overrides/
 
 # Build the documentation site
 RUN mkdocs build
